@@ -1,0 +1,321 @@
+---
+title: |
+  | 数据和谐之“道”：
+  | 多源社会调查的统合路径
+subtitle: "中国政治学会2026年学术年会“计算政治学与国家治理数智化转型”平行会议"
+date: "2026-12-05"
+date-format: "iso"
+
+author:
+  - 胡悦
+institute:
+  - 清华大学
+  - 清华大学智能社会科学（AI4SS）研究平台
+
+bibliography: main_wrangling.bib
+
+knitr:
+    opts_chunk:
+      echo: false
+
+format:
+  revealjs:
+    css: https://www.drhuyue.site/slides_gh/css/style_basic.css
+    theme: ../../css/goldenBlack.scss
+    slide-number: true
+    incremental: false
+    preview-links: true
+    link-external-newwindow: true
+    embed-resources: false
+    chalkboard: false
+    show-slide-number: all
+    title-slide-attributes:
+      data-background-image: https://drhuyue.site:10002/sammo3182/figure/logo_THPS.png
+      data-background-size: 250px
+      data-background-position: top 10% right 5%
+    default-image-extension: png
+revealjs-plugins:
+  - spotlight
+lightbox:
+  match: auto
+  effect: fade
+spotlight:
+  size: 50
+  presentingCursor: default
+  toggleSpotlightOnMouseDown: false
+  spotlightOnKeyPressAndHold: 73 # keycode for "i"
+
+editor:
+    chunk_output_type: console
+---
+
+```{r}
+#| include: false
+#| label: setup
+library(pacman)
+
+p_load(
+  "icons",
+  "tidyverse"
+)
+
+set.seed(313)
+```
+
+## 研究问题
+
+:::: {.columns}
+
+::: {.column width="55%"}
+
+![来源：[Landers 2019](https://www.causeweb.org/cause/resources/library/r12926)](https://drhuyue.site:10002/sammo3182/figure/wrangle_labor.jpg){fig-align="center" height=420}
+
+:::
+
+::: {.column width="45%"}
+
+*数据整理：高风险环节*
+
+- 录入不完整/不准确
+- 缺乏可复现性
+- 人为裁量难以识别
+
+:::
+
+::::
+
+::: {style="text-align:center; margin-top: 1em"}
+
+> 多源数据协调时代，[数据整理]{.red}如何做到准确、全面、可复现？
+
+:::
+
+::: {.notes}
+
+- 越来越多的研究依赖数据协调（data harmonization），整合大量不同来源的数据。
+- 数据整理是公认的“苦力活”，质量保证必须前移到这一环节。
+- 传统做法依赖大量手工：指标识别、数据合并、量纲统一等，使研究流程难以完整复现。
+- 数据来源越异质，风险越高：例如旧版 SPSS ASCII 或 portable 格式的调查数据，合并前需要大量重构。
+- 文档记录无法解决一切，尤其是嵌在手工处理中的人为裁量。
+
+:::
+
+## 复现实验：整理决定结果
+
+::::{.overlay-container}
+
+::: {.overlay-text}
+
+146个研究团队，同一任务 [@Huntington-KleinEtAl2025]
+
+- A组（自主设计＋自理数据）：差异大
+- B组（给定设计＋自理数据）：差异[最大]{.red}
+- C组（给定设计＋清洗数据）：最一致
+
+:::
+
+::: {.overlay-image .fragment}
+
+![数据整理决策：[重要却被低估]{.red}的变异来源](https://drhuyue.site:10002/sammo3182/figure/wrangle_replication.png){fig-align="center" height=600}
+
+:::
+
+::::
+
+::: {.notes}
+
+- 我们按已发表研究的复现说明，用更自动化的流程重建了其手工录入的数据表。
+- 对角线上的点表示一致；上方表示手工值偏高，下方表示手工值偏低。
+- 约85%的国家-年份-题项观测差异可忽略（小于0.5个百分点），但其余观测差异显著。
+- 差异来自类别划分、比例计算中分子分母的处理、是否计入原调查排除的受访者等决策。
+- 这些误差看似随机噪声，却可能导致相反结论 [@HuEtAl2025a]。
+- Holzmeister 等（2024）也发现：研究者引致的估计差异甚至可能超过总体差异，其中相当部分源自数据整理决策。
+
+:::
+
+## TAO 之道
+
+:::: {.columns}
+
+::: {.column width="60%"}
+
+*目标*
+
+1. 减少[手工]{.red}录入错误：准确性
+1. 纳入尽可能多数据：覆盖面
+1. 整理过程[可复现]{.red}：透明度
+
+::: {.fragment}
+
+*路径*
+
+1. [T]{.red}eam：团队化概念构建与数据选择
+1. [A]{.red}utomation：数据录入自动化
+1. [O]{.red}pening：“二阶”开放
+
+:::
+
+:::
+
+::: {.column .fragment width="40%"}
+
+*示例*
+
+::: {.r-vstack}
+
+![硬数据：SWIID](https://drhuyue.site:10002/sammo3182/figure/wrangle_swiid.png){fig-align="center"}
+
+![软数据：DCPO](https://drhuyue.site:10002/sammo3182/figure/wrangle_dcpo.png){fig-align="center"}
+
+:::
+
+:::
+
+::::
+
+::: {.notes}
+
+- SWIID：长期项目，为尽可能多的国家和年份提供协调后的收入不平等数据。
+- DCPO：既是方法也是数据库，弥补许多议题缺乏跨国纵贯数据的问题。
+- 两个项目分别代表“硬数据”与“软数据”，TAO 路径对两类数据都适用。
+
+<!-- [Suggest] 一张 T → A → O 三步流程图，每步下标注对应目标（准确性/覆盖面/可复现性），可替换左栏文字 -->
+
+:::
+
+## T·A：团队化与自动化
+
+:::: {.columns}
+
+::: {.column width="50%"}
+
+*T：团队化构建与选择*
+
+- 双重核对后错误率仍近1% [@BarchardPace2011]
+- 审议：共享概念 &rarr; 分区负责 &rarr; 手册迭代
+- 双录入：独立重编码 &rarr; 比对 &rarr; 集体讨论
+
+:::
+
+::: {.column .fragment width="50%"}
+
+*A：数据录入[自动化]{.red}*
+
+![例：SWIID 九成数据采集由脚本完成](https://drhuyue.site:10002/sammo3182/figure/wrangle_api.png){fig-align="center" height=400}
+
+:::
+
+::::
+
+::: {.notes}
+
+- 团队化：研究助理手工录入即使经过双重核对，错误率仍接近1%。
+- SWIID：向研究助理说明研究目标；从各国统计局等来源清单起步，鼓励补充新来源但必须记录有效链接；新助理交叉核对即双录入。
+- DCPO：潜在概念由研究者界定并达成共识；成员按地区负责调查数据，结合理论与区域知识识别题项；事先接受方法与元数据培训，为自动化铺路；成员互相复核，争议案例集体讨论。
+- 团队协作还能扩大数据池：非美国成员凭借语言与文化专长发现非英文来源。
+- 自动化：SWIID 76%观测经 API 采集，脚本整体覆盖90%，仅10%需手工录入，且尽量用 `tabulapdf` 抽取 PDF 表格。
+- `DCPOtools`：将各种格式的调查数据转为 R 对象，统一重编码与加权，输出国家-年份汇总。
+- 自动化减少但不消除错误：OCR 可能误读数字，人工监督与抽查仍不可少。
+
+:::
+
+## O：“二阶”开放
+
+:::: {.columns}
+
+::: {.column width="50%"}
+
+**一阶开放**
+
+- 公开分析代码与结果 [&check;]{.green}
+- 顶刊已成标准要求
+
+:::
+
+::: {.column .fragment width="50%"}
+
+**二阶开放**
+
+- 公开[数据生成过程]{.red} [&cross;]{.red}
+- 研究者自由度最大的环节
+
+:::
+
+::::
+
+[**方案**：公开完整流程，采集 &rarr; 整理 &rarr; 协调]{.fragment}
+
+::: {.r-hstack .fragment}
+
+![Quarto](https://drhuyue.site:10002/sammo3182/figure/wrangle_quarto.svg){fig-align="center" height=200}
+
+![Github](https://drhuyue.site:10002/sammo3182/figure/wrangle_github.png){fig-align="center" height=200}
+
+![OSF](https://drhuyue.site:10002/sammo3182/figure/wrangle_osf.png){fig-align="center" height=200}
+
+:::
+
+::: {.notes}
+
+- 一阶开放已是主流期刊的标准要求，但研究者自由度最大的数据整理环节仍缺乏记录。
+- 回到前面的复现实验 [@Huntington-KleinEtAl2025]：B组自理数据，结果差异最大；C组拿到清洗好的数据，估计最一致。
+- 做到 T 和 A 后，二阶开放既可行又高效：直接公开下载、格式转换和整理脚本即可。
+- 实例：Tai、Hu 与 Solt（2024），读者可在 GitHub 仓库追溯 DCPO 项目全过程，在 OSF 项目中查看每一轮数据更新。
+
+:::
+
+## 总结与启示
+
+1. 数据整理决策是[重要却被低估]{.red}的结果变异来源
+2. TAO 路径：[团队化]{.red}、[自动化]{.red}、[二阶开放]{.red}
+3. 智能体可接管部分流程，研究者仍须[掌舵]{.red}
+
+**理论贡献**：开放科学从分析代码延伸至[数据生成过程]{.red}<br>
+**实践启示**：SWIID、DCPO 提供可复用的数据协调流程<br>
+**学科视角**：计算政治学与数智治理的数据底座须[可追溯]{.red}
+
+::: {.fragment style="margin-top: 1em"}
+
+> [防范和惩治统计造假、弄虚作假，根本出路在深化统计管理体制改革。要遵循统计工作规律……确保统计资料真实准确、完整及时。]{.red}
+
+:::{style="text-align:right"}
+
+——中央全面深化改革领导小组第二十八次会议(2016-10-11)
+
+:::
+
+:::
+
+::: {.notes}
+
+- 三个目标与三步路径一一对应：团队化保覆盖与准确，自动化减错误，二阶开放保可复现。
+- 优化数据整理是持续的工作：大语言模型等智能体可能承担格式识别、题项匹配、表格抽取等环节。
+- 但概念构建与编码手册迭代、自动化输出的人工核验（格式、取值范围）、版本控制与计算环境记录，仍需研究者负责。
+- 与本次会议“国家治理数智化转型”主题呼应：数智化越深，数据生成过程越需要可追溯。
+
+<!-- [Suggest] 人机协作分工示意图：左列智能体可承担的环节，右列研究者必须把关的环节 -->
+
+引文出处：中央全面深化改革领导小组第二十八次会议，2016年10月11日。会议由习近平主持,转引自司法部《深学笃行习近平法治思想 奋力开创统计法治建设新局面》，2023年12月8日。
+https://www.chinalaw.gov.cn/pub/sfbgw/zwgkztzl/xxxcgcxjpfzsx/fzsxllqy/202312/t20231208_491243.html
+
+:::
+
+# 感谢倾听，敬请指正 {background="#43464B"}
+
+:::{style="text-align: right; margin-top: 1em"}
+
+[`r feather_icons("github")`&nbsp; sammo3182](https://github.com/sammo3182)
+
+[`r feather_icons("mail")`&nbsp; yuehu@tsinghua.edu.cn](mailto:yuehu@tsinghua.edu.cn)
+
+[`r feather_icons("globe")`&nbsp; https://sammo3182.github.io/](https://sammo3182.github.io/)
+
+![](https://user-images.githubusercontent.com/6463211/232207708-b0e64eee-7fb3-45a4-9779-ec52397f786c.png){height=250}
+
+:::
+
+## 参考文献
+
+::: {#refs}
+
+:::
