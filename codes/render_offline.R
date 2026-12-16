@@ -3,6 +3,11 @@
 # companion file (fonts/css/js/images/videos all inlined as data URIs /
 # <style> / <script>).
 #
+# Before rendering, `renderDual()` checks the .qmd for any local image links
+# (`![](...)`), publishes them to `S:/figure` (served at
+# https://drhuyue.site:10002/sammo3182/figure/<file>) under a project prefix,
+# and relinks them in the .qmd. Figures already on a URL are left alone.
+#
 # Works on any revealjs .qmd unmodified -- it does not rely on any
 # project-specific params or helper functions inside the .qmd. Quarto's own
 # `embed-resources: true` inlines most local assets, but empirically still
@@ -17,9 +22,196 @@
 # Usage (from repo root, in R/Positron):
 #   source("codes/render_offline.R")
 #   renderDual("slides/conference/organizedParticipation.qmd")
+#   publishFigures("slides/guestLecture/language_book_cn.qmd", prefix = "languageBook")
 
 library(pacman)
-p_load(stringr, readr, purrr, base64enc)
+p_load(fs, stringr, readr, purrr, base64enc, cli, dplyr, tibble)
+
+# Prompt wrapper: lower-cased answer, "" when non-interactive
+.askLower <- \(msg) str_to_lower(readline(msg))
+
+# Local image files referenced by `![](...)` tags in a qmd (remote URLs and
+# data URIs are ignored; links whose file is missing are reported and dropped).
+.findLocalFigures <- function(
+  qmd_file,
+  regex_image = "\\.(png|jpe?g|gif|svg|pdf)$"
+) {
+  dir_qmd <- path_dir(path_abs(qmd_file))
+
+  link_all <- str_match_all(
+    paste(read_lines(qmd_file), collapse = "\n"),
+    "!\\[[^\\]]*\\]\\(\\s*([^)\\s]+)"
+  )[[1L]][, 2L] |>
+    unique() |>
+    str_remove("^\\./")
+
+  # Keep relative paths to image files only (drop http(s)://, data:, //host)
+  link_local <- link_all[
+    !str_detect(link_all, "^([a-zA-Z][a-zA-Z0-9+.-]*:|//)") &
+      str_detect(str_to_lower(link_all), regex_image)
+  ]
+
+  file_local <- path_norm(path(dir_qmd, link_local))
+  is_missing <- !file_exists(file_local)
+  if (any(is_missing)) {
+    cli_alert_warning("Referenced but not found, skipped:")
+    walk(link_local[is_missing], cli_li)
+  }
+  unique(file_local[!is_missing])
+}
+
+# Rewrite each image tag that points at a published local file to
+# ![<caption>](<url>){<attrs>}. Existing captions and {...} attributes are kept
+# (heights are tuned per slide); `attr_default` is added only when a tag has none.
+.relinkQmd <- function(
+  qmd_file,
+  file_plot,
+  url_new,
+  attr_default = '{fig-align="center" height=600}'
+) {
+  text_old <- read_lines(qmd_file)
+
+  # Links as written in the qmd, relative to its folder (e.g. images/x/a.svg)
+  link_old <- path_rel(file_plot, start = path_dir(path_abs(qmd_file))) |>
+    as.character()
+
+  url_lookup <- set_names(url_new, link_old)
+  link_escaped <- str_replace_all(link_old, "[[:punct:]]", "\\\\\\0")
+  combined_pattern <- str_c(
+    "!\\[([^\\]]*)\\]\\(\\s*(?:\\./)?(",
+    str_c(link_escaped, collapse = "|"),
+    ")\\s*\\)(\\{[^}]*\\})?"
+  )
+  text_new <- str_replace_all(text_old, combined_pattern, function(m) {
+    parts <- str_match(m, combined_pattern)
+    attr_use <- if_else(is.na(parts[, 4L]), attr_default, parts[, 4L])
+    str_c("![", parts[, 2L], "](", url_lookup[parts[, 3L]], ")", attr_use)
+  })
+
+  n_changed <- sum(text_new != text_old)
+  if (n_changed > 0) {
+    write_lines(text_new, qmd_file)
+    cli_alert_success("Updated {n_changed} line(s) in {path_file(qmd_file)}")
+  }
+  invisible(n_changed)
+}
+
+# Copy `file_plot` to `dir_target` under `prefix`, optionally delete the local
+# copies, then relink the qmd. Returns a tibble of what happened.
+.publishFiles <- function(
+  file_plot,
+  prefix,
+  dir_target,
+  qmd_file,
+  url_base = "https://drhuyue.site:10002/sammo3182/figure/"
+) {
+  prefix <- str_c(str_remove(prefix, "_$"), "_")
+
+  file_name <- path_file(file_plot)
+  name_new <- if_else(
+    str_starts(file_name, fixed(prefix)),
+    file_name,
+    str_c(prefix, file_name)
+  )
+  if (anyDuplicated(name_new) > 0) {
+    cli_abort(
+      "Different sources would be published under the same name: {unique(name_new[duplicated(name_new)])}"
+    )
+  }
+  path_dest <- path(dir_target, name_new)
+
+  # Per-file decision; existing files are overwritten unless the user skips
+  action <- rep("copy", length(path_dest)) |> set_names(path_dest)
+  path_exist <- path_dest[file_exists(path_dest)]
+
+  if (length(path_exist) > 0) {
+    cli_alert_warning("These files already exist in {dir_target}:")
+    walk(path_exist, \(f) cli_li(path_file(f)))
+
+    choice <- .askLower(
+      "Overwrite (o), skip (s), or decide file-by-file (d)? [o/s/d]: "
+    )
+    if (choice == "s") {
+      action[path_exist] <- "skip"
+    } else if (choice == "d") {
+      answer_each <- map_chr(path_exist, \(f) {
+        .askLower(
+          str_glue("  {path_file(f)} - overwrite (o) or skip (s)? [o/s]: ")
+        )
+      })
+      action[path_exist] <- if_else(answer_each == "s", "skip", "copy")
+    }
+  }
+
+  is_copy <- action == "copy"
+  dir_create(dir_target)
+  file_copy(file_plot[is_copy], path_dest[is_copy], overwrite = TRUE)
+
+  cli_alert_success("Copied {sum(is_copy)} file(s) to {dir_target}")
+  if (any(!is_copy)) {
+    cli_alert_info("Skipped {sum(!is_copy)} file(s) already present")
+  }
+
+  if (any(is_copy)) {
+    if (.askLower("Delete the local copies that were published? [y/N]: ") == "y") {
+      file_delete(file_plot[is_copy])
+      cli_alert_success("Deleted {sum(is_copy)} local file(s)")
+    } else {
+      cli_alert_info("Local copies kept")
+    }
+  }
+
+  url_new <- str_c(url_base, name_new)
+  .relinkQmd(qmd_file, file_plot, url_new)
+
+  tibble(
+    source = file_plot,
+    published = path_dest,
+    url = url_new,
+    action = action
+  )
+}
+
+#' Publish local images referenced in a .qmd to `dir_target` and relink them
+#'
+#' @param qmd_file path to the .qmd file (prompted interactively if omitted)
+#' @param prefix filename prefix prepended to each published figure (defaults
+#'   to the .qmd file stem)
+#' @param dir_target destination directory served at `url_base`
+#' @param url_base base URL corresponding to `dir_target`
+publishFigures <- function(
+  qmd_file = NULL,
+  prefix = NULL,
+  dir_target = "S:/figure",
+  url_base = "https://drhuyue.site:10002/sammo3182/figure/"
+) {
+  if (is.null(qmd_file) || !file_exists(qmd_file)) {
+    qmd_file <- readline("Path to the .qmd file: ")
+  }
+  if (!file_exists(qmd_file)) {
+    cli_abort("File not found: {qmd_file}")
+  }
+
+  file_plot <- .findLocalFigures(qmd_file)
+  if (length(file_plot) == 0) {
+    cli_alert_info("No unpublished local figures in {path_file(qmd_file)}")
+    return(invisible(NULL))
+  }
+  cli_alert_info(
+    "{length(file_plot)} local figure(s) in {path_file(qmd_file)} not yet published:"
+  )
+  walk(path_rel(file_plot, start = path_dir(path_abs(qmd_file))), cli_li)
+
+  if (is.null(prefix) || prefix == "") {
+    prefix_default <- path_ext_remove(path_file(qmd_file))
+    prefix <- readline(
+      str_glue("Prefix to prepend to each filename [{prefix_default}]: ")
+    )
+    if (prefix == "") prefix <- prefix_default
+  }
+
+  .publishFiles(file_plot, prefix, dir_target, qmd_file, url_base = url_base)
+}
 
 .mimeFromExt <- function(ext) {
   switch(
@@ -56,10 +248,7 @@ p_load(stringr, readr, purrr, base64enc)
   d
 }
 
-# Download a remote URL into the cache (with a browser-like User-Agent, which
-# Wikimedia requires, and retries with backoff for 429/5xx) and return the
-# cached file path.
-.fetchRemote <- function(url, tries = 3) {
+.remoteCachePath <- function(url) {
   url_file <- tempfile()
   writeLines(url, url_file)
   url_hash <- unname(tools::md5sum(url_file))
@@ -69,7 +258,14 @@ p_load(stringr, readr, purrr, base64enc)
     "_",
     substr(gsub("[^A-Za-z0-9._-]", "_", basename(sub("[?#].*$", "", url))), 1, 80)
   )
-  cached <- file.path(.remoteCacheDir(), key)
+  file.path(.remoteCacheDir(), key)
+}
+
+# Download a remote URL into the cache (with a browser-like User-Agent, which
+# Wikimedia requires, and retries with backoff for 429/5xx) and return the
+# cached file path.
+.fetchRemote <- function(url, tries = 3) {
+  cached <- .remoteCachePath(url)
   if (file.exists(cached) && file.info(cached)$size > 0) {
     return(cached)
   }
@@ -268,13 +464,39 @@ p_load(stringr, readr, purrr, base64enc)
 #'   timer 404 and silently fail to load). Only pass FALSE if you don't care
 #'   about the online HTML working, or will regenerate the folder before
 #'   using it.
+#' @param publish_figures if TRUE (default), check the .qmd for local image
+#'   links and publish/relink them via `publishFigures()` before rendering
+#' @param figure_prefix optional prefix forwarded to `publishFigures()`
+#'   (defaults to prompting interactively or using the .qmd stem)
+#' @param figure_dir target directory forwarded to `publishFigures()`
 renderDual <- function(
   qmd_path,
   seafile_dir = "D:/Seafile/WW_share",
   repo_root = .findRepoRoot(qmd_path),
-  keep_offline_files = TRUE
+  keep_offline_files = TRUE,
+  publish_figures = TRUE,
+  figure_prefix = NULL,
+  figure_dir = "S:/figure"
 ) {
   qmd_path <- normalizePath(qmd_path, mustWork = TRUE)
+
+  published_figures <- NULL
+  if (isTRUE(publish_figures)) {
+    published_figures <- publishFigures(
+      qmd_file = qmd_path,
+      prefix = figure_prefix,
+      dir_target = figure_dir
+    )
+    # Drop any cached remote copy for newly uploaded/overwritten figures
+    if (!is.null(published_figures)) {
+      url_copied <- published_figures$url[published_figures$action == "copy"]
+      walk(url_copied, function(u) {
+        cached <- .remoteCachePath(u)
+        if (file.exists(cached)) unlink(cached)
+      })
+    }
+  }
+
   dir <- dirname(qmd_path)
   base <- tools::file_path_sans_ext(basename(qmd_path))
 
@@ -380,6 +602,7 @@ renderDual <- function(
   invisible(list(
     online = online_html,
     offline = seafile_html,
-    self_contained = length(leftover) == 0
+    self_contained = length(leftover) == 0,
+    published_figures = published_figures
   ))
 }
