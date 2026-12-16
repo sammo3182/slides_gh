@@ -101,7 +101,7 @@ p_load(stringr, readr, purrr, base64enc)
 .readBinResource <- function(url, base_dir) {
   if (.isRemote(url)) {
     path <- .fetchRemote(url)
-    readBin(path, "raw", file.info(path)$size)
+    readBin(path, "raw", file.size(path))
   } else {
     path <- file.path(base_dir, utils::URLdecode(url))
     readBin(path, "raw", file.info(path)$size)
@@ -186,24 +186,26 @@ p_load(stringr, readr, purrr, base64enc)
     purrr::map_chr(m, .inlineOneScript, base_dir = base_dir)
   })
 
-  media_attrs <- c("src", "data-src", "data-background-image", "href")
   media_ext <- "png|jpe?g|gif|svg|webp|mp4|webm|og[gv]|mov"
-  html <- purrr::reduce(
-    media_attrs,
-    \(acc, attr) {
-      media_pattern <- paste0(
-        attr,
-        '="[^"]+\\.(?:', media_ext, ')(?:[?#][^"]*)?"'
+  # One combined-pattern pass over all four attrs instead of four reduce passes.
+  media_pattern <- paste0(
+    "(?:src|data-src|data-background-image|href)=\"[^\"]+\\.(?:",
+    media_ext,
+    ")(?:[?#][^\"]*)?\""
+  )
+  html <- stringr::str_replace_all(
+    html,
+    stringr::regex(media_pattern, ignore_case = TRUE),
+    \(m) {
+      purrr::map_chr(
+        m,
+        \(match) .inlineOneBinary(
+          match,
+          attr = sub('=.*', '', match),
+          base_dir = base_dir
+        )
       )
-      stringr::str_replace_all(
-        acc,
-        stringr::regex(media_pattern, ignore_case = TRUE),
-        \(m) {
-          purrr::map_chr(m, .inlineOneBinary, attr = attr, base_dir = base_dir)
-        }
-      )
-    },
-    .init = html
+    }
   )
 
   html

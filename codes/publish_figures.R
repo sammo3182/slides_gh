@@ -22,10 +22,10 @@ escapeRegex <- \(x) str_replace_all(x, "[[:punct:]]", "\\\\\\0")
 findLocalFigures <- function(qmd_file) {
   dir_qmd <- path_dir(path_abs(qmd_file))
 
-  link_all <- read_lines(qmd_file) |>
-    str_match_all("!\\[[^\\]]*\\]\\(\\s*([^)\\s]+)") |>
-    map(\(m) m[, 2]) |>
-    list_c() |>
+  link_all <- str_match_all(
+    paste(read_lines(qmd_file), collapse = "\n"),
+    "!\\[[^\\]]*\\]\\(\\s*([^)\\s]+)"
+  )[[1L]][, 2L] |>
     unique() |>
     str_remove("^\\./")
 
@@ -60,17 +60,16 @@ relinkQmd <- function(
     as.character()
 
   # Fold over the links so each substitution builds on the previous text
-  text_new <- reduce2(link_old, url_new, .init = text_old, \(text, old, url) {
-    pattern <- str_c(
-      "!\\[([^\\]]*)\\]\\(\\s*(?:\\./)?",
-      escapeRegex(old),
-      "\\s*\\)(\\{[^}]*\\})?"
-    )
-    str_replace_all(text, pattern, \(m) {
-      parts <- str_match(m, pattern)
-      attr_use <- if_else(is.na(parts[, 3]), attr_default, parts[, 3])
-      str_c("![", parts[, 2], "](", url, ")", attr_use)
-    })
+  url_lookup <- set_names(url_new, link_old)
+  combined_pattern <- str_c(
+    "!\\[([^\\]]*)\\]\\(\\s*(?:\\./)?(", 
+    str_c(map_chr(link_old, escapeRegex), collapse = "|"),
+    ")\\s*\\)(\\{[^}]*\\})?"
+  )
+  text_new <- str_replace_all(text_old, combined_pattern, \(m) {
+    parts <- str_match(m, combined_pattern)
+    attr_use <- if_else(is.na(parts[, 4L]), attr_default, parts[, 4L])
+    str_c("![", parts[, 2L], "](", url_lookup[parts[, 3L]], ")", attr_use)
   })
 
   n_changed <- sum(text_new != text_old)

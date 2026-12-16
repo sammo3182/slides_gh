@@ -1,0 +1,1447 @@
+<!DOCTYPE html>
+<html lang="en"><head>
+<script src="inequality_ai_files/libs/clipboard/clipboard.min.js"></script>
+<script src="inequality_ai_files/libs/quarto-html/tabby.min.js"></script>
+<script src="inequality_ai_files/libs/quarto-html/popper.min.js"></script>
+<script src="inequality_ai_files/libs/quarto-html/tippy.umd.min.js"></script>
+<link href="inequality_ai_files/libs/quarto-html/tippy.css" rel="stylesheet">
+<link href="inequality_ai_files/libs/quarto-html/light-border.css" rel="stylesheet">
+<link href="inequality_ai_files/libs/quarto-html/quarto-syntax-highlighting-11336406cf8fb0fbd1564e93963cbc50.css" rel="stylesheet" id="quarto-text-highlighting-styles">
+<script src="inequality_ai_files/libs/quarto-contrib/glightbox/glightbox.min.js"></script>
+<link href="inequality_ai_files/libs/quarto-contrib/glightbox/glightbox.min.css" rel="stylesheet">
+<link href="inequality_ai_files/libs/quarto-contrib/glightbox/lightbox.css" rel="stylesheet"><meta charset="utf-8">
+  <meta name="generator" content="quarto-1.10.15">
+
+  <meta name="author" content="Qi Ling">
+  <meta name="author" content="Xinyi Ye">
+  <meta name="author" content="Yue Hu">
+  <meta name="dcterms.date" content="2026-12-18">
+  <title>quarto-input6e55e433da113b93</title>
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, minimal-ui">
+  <link rel="stylesheet" href="inequality_ai_files/libs/revealjs/dist/reset.css">
+  <link rel="stylesheet" href="inequality_ai_files/libs/revealjs/dist/reveal.css">
+  <style>
+    /* Default styles provided by pandoc.
+    ** See https://pandoc.org/MANUAL.html#variables-for-html for config info.
+    */
+    code{white-space: pre-wrap;}
+    span.smallcaps{font-variant: small-caps;}
+    div.columns{display: flex; gap: min(4vw, 1.5em);}
+    div.column{flex: auto; overflow-x: auto;}
+    div.hanging-indent{margin-left: 1.5em; text-indent: -1.5em;}
+    ul.task-list{list-style: none;}
+    ul.task-list li input[type="checkbox"] {
+      width: 0.8em;
+      margin: 0 0.8em 0.2em -1em; /* quarto-specific, see https://github.com/quarto-dev/quarto-cli/issues/4556 */ 
+      vertical-align: middle;
+    }
+    /* CSS for citations */
+    div.csl-bib-body { }
+    div.csl-entry {
+      clear: both;
+    }
+    .hanging-indent div.csl-entry {
+      margin-left:2em;
+      text-indent:-2em;
+    }
+    div.csl-left-margin {
+      min-width:2em;
+      float:left;
+    }
+    div.csl-right-inline {
+      margin-left:2em;
+      padding-left:1em;
+    }
+    div.csl-indent {
+      margin-left: 2em;
+    }  </style>
+  <link rel="stylesheet" href="inequality_ai_files/libs/revealjs/dist/theme/quarto-9c9288a4a86694ccac8bd10173497232.css">
+  <link rel="stylesheet" href="https://www.drhuyue.site/slides_gh/css/style_basic.css">
+  <link href="inequality_ai_files/libs/revealjs/plugin/quarto-line-highlight/line-highlight.css" rel="stylesheet">
+  <link href="inequality_ai_files/libs/revealjs/plugin/reveal-menu/menu.css" rel="stylesheet">
+  <link href="inequality_ai_files/libs/revealjs/plugin/reveal-menu/quarto-menu.css" rel="stylesheet">
+  <link href="inequality_ai_files/libs/revealjs/plugin/quarto-support/footer.css" rel="stylesheet">
+  <style type="text/css">
+    .reveal div.sourceCode {
+      margin: 0;
+      overflow: auto;
+    }
+    .reveal div.hanging-indent {
+      margin-left: 1em;
+      text-indent: -1em;
+    }
+    .reveal .slide:not(.center) {
+      height: 100%;
+    }
+    .reveal .slide.scrollable {
+      overflow-y: auto;
+    }
+    .reveal .footnotes {
+      height: 100%;
+      overflow-y: auto;
+    }
+    .reveal .slide .absolute {
+      position: absolute;
+      display: block;
+    }
+    .reveal .footnotes ol {
+      counter-reset: ol;
+      list-style-type: none; 
+      margin-left: 0;
+    }
+    .reveal .footnotes ol li:before {
+      counter-increment: ol;
+      content: counter(ol) ". "; 
+    }
+    .reveal .footnotes ol li > p:first-child {
+      display: inline-block;
+    }
+    .reveal .slide ul,
+    .reveal .slide ol {
+      margin-bottom: 0.5em;
+    }
+    .reveal .slide ul li,
+    .reveal .slide ol li {
+      margin-top: 0.4em;
+      margin-bottom: 0.2em;
+    }
+    .reveal .slide ul[role="tablist"] li {
+      margin-bottom: 0;
+    }
+    .reveal .slide ul li > *:first-child,
+    .reveal .slide ol li > *:first-child {
+      margin-block-start: 0;
+    }
+    .reveal .slide ul li > *:last-child,
+    .reveal .slide ol li > *:last-child {
+      margin-block-end: 0;
+    }
+    .reveal .slide .columns:nth-child(3) {
+      margin-block-start: 0.8em;
+    }
+    .reveal blockquote {
+      box-shadow: none;
+    }
+    .reveal .tippy-content>* {
+      margin-top: 0.2em;
+      margin-bottom: 0.7em;
+    }
+    .reveal .tippy-content>*:last-child {
+      margin-bottom: 0.2em;
+    }
+    .reveal .slide > img.stretch.quarto-figure-center,
+    .reveal .slide > img.r-stretch.quarto-figure-center {
+      display: block;
+      margin-left: auto;
+      margin-right: auto; 
+    }
+    .reveal .slide > img.stretch.quarto-figure-left,
+    .reveal .slide > img.r-stretch.quarto-figure-left  {
+      display: block;
+      margin-left: 0;
+      margin-right: auto; 
+    }
+    .reveal .slide > img.stretch.quarto-figure-right,
+    .reveal .slide > img.r-stretch.quarto-figure-right  {
+      display: block;
+      margin-left: auto;
+      margin-right: 0; 
+    }
+  </style>
+</head>
+<body class="quarto-light">
+  <div class="reveal">
+    <div class="slides">
+
+<section id="title-slide" data-background-image="https://drhuyue.site:10002/sammo3182/figure/logo_THPS.png" data-background-position="top 10% right 5%" data-background-size="250px" class="quarto-title-block center">
+  <h1 class="title"><div class="line-block">Microfoundation of Redistribuion：<br>
+An AI Story</div></h1>
+  <p class="subtitle">“中韩民众公正观及政策支持比较研究”跨学科研讨会</p>
+
+<div class="quarto-title-authors">
+<div class="quarto-title-author">
+<div class="quarto-title-author-name">
+Qi Ling
+</div>
+        <p class="quarto-title-affiliation">
+            Beijing Jiaotong University
+          </p>
+    </div>
+<div class="quarto-title-author">
+<div class="quarto-title-author-name">
+Xinyi Ye
+</div>
+        <p class="quarto-title-affiliation">
+            Tsinghua University
+          </p>
+    </div>
+<div class="quarto-title-author">
+<div class="quarto-title-author-name">
+Yue Hu
+</div>
+        <p class="quarto-title-affiliation">
+            Tsinghua University
+          </p>
+    </div>
+</div>
+
+  <p class="date">2026-12-18</p>
+</section>
+<section id="objective-ai-influence-before-using" class="slide level2">
+<h2>Objective: AI Influence Before Using</h2>
+<div class="columns">
+<div class="column" style="width:52%;">
+<div class="cell">
+<div class="cell-output-display">
+<!-- preamble start -->
+
+    <script src="https://cdn.jsdelivr.net/gh/vincentarelbundock/tinytable@main/inst/tinytable.js"></script>
+
+    <script>
+      // Create table-specific functions using external factory
+      const tableFns_95eeolh5vfcrodjir6vu = TinyTable.createTableFunctions("tinytable_95eeolh5vfcrodjir6vu");
+      // tinytable span after
+      window.addEventListener('load', function () {
+          var cellsToStyle = [
+            // tinytable style arrays after
+          { positions: [ { i: '5', j: 3 } ], css_id: 'tinytable_css_yn5ktnc3wai1p57on5ta',}, 
+          { positions: [ { i: '1', j: 3 }, { i: '2', j: 3 }, { i: '3', j: 3 }, { i: '4', j: 3 } ], css_id: 'tinytable_css_8wdlf0dcvs6yjs0tkefb',}, 
+          { positions: [ { i: '0', j: 3 } ], css_id: 'tinytable_css_rf5lmxuij9i2k0irdojo',}, 
+          { positions: [ { i: '5', j: 1 }, { i: '5', j: 2 } ], css_id: 'tinytable_css_hxudxy03jpj3t5z34tc0',}, 
+          { positions: [ { i: '1', j: 1 }, { i: '2', j: 1 }, { i: '3', j: 1 }, { i: '4', j: 1 }, { i: '1', j: 2 }, { i: '2', j: 2 }, { i: '3', j: 2 }, { i: '4', j: 2 } ], css_id: 'tinytable_css_k4lygv7y4yqcwz2r1o89',}, 
+          { positions: [ { i: '0', j: 1 }, { i: '0', j: 2 } ], css_id: 'tinytable_css_4k65mhy7e0qmleerbtow',}, 
+          ];
+
+          // Loop over the arrays to style the cells
+          cellsToStyle.forEach(function (group) {
+              group.positions.forEach(function (cell) {
+                  tableFns_95eeolh5vfcrodjir6vu.styleCell(cell.i, cell.j, group.css_id);
+              });
+          });
+      });
+    </script>
+
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/vincentarelbundock/tinytable@main/inst/tinytable.css">
+    <style>
+    /* tinytable css entries after */
+    #tinytable_95eeolh5vfcrodjir6vu td.tinytable_css_yn5ktnc3wai1p57on5ta, #tinytable_95eeolh5vfcrodjir6vu th.tinytable_css_yn5ktnc3wai1p57on5ta {  position: relative; --border-bottom: 1; --border-left: 0; --border-right: 0; --border-top: 0; --line-color-bottom: var(--tt-line-color); --line-color-left: var(--tt-line-color); --line-color-right: var(--tt-line-color); --line-color-top: var(--tt-line-color); --line-width-bottom: 0.08em; --line-width-left: 0.1em; --line-width-right: 0.1em; --line-width-top: 0.1em; --trim-bottom-left: 0%; --trim-bottom-right: 0%; --trim-left-bottom: 0%; --trim-left-top: 0%; --trim-right-bottom: 0%; --trim-right-top: 0%; --trim-top-left: 0%; --trim-top-right: 0%; ; text-align: right; font-size: 0.64em }
+    #tinytable_95eeolh5vfcrodjir6vu td.tinytable_css_8wdlf0dcvs6yjs0tkefb, #tinytable_95eeolh5vfcrodjir6vu th.tinytable_css_8wdlf0dcvs6yjs0tkefb { text-align: right; font-size: 0.64em }
+    #tinytable_95eeolh5vfcrodjir6vu td.tinytable_css_rf5lmxuij9i2k0irdojo, #tinytable_95eeolh5vfcrodjir6vu th.tinytable_css_rf5lmxuij9i2k0irdojo {  position: relative; --border-bottom: 1; --border-left: 0; --border-right: 0; --border-top: 1; --line-color-bottom: #8b743d; --line-color-left: var(--tt-line-color); --line-color-right: var(--tt-line-color); --line-color-top: var(--tt-line-color); --line-width-bottom: 0.15em; --line-width-left: 0.1em; --line-width-right: 0.1em; --line-width-top: 0.08em; --trim-bottom-left: 0%; --trim-bottom-right: 0%; --trim-left-bottom: 0%; --trim-left-top: 0%; --trim-right-bottom: 0%; --trim-right-top: 0%; --trim-top-left: 0%; --trim-top-right: 0%; ; font-weight: bold; text-align: right; font-size: 0.64em }
+    #tinytable_95eeolh5vfcrodjir6vu td.tinytable_css_hxudxy03jpj3t5z34tc0, #tinytable_95eeolh5vfcrodjir6vu th.tinytable_css_hxudxy03jpj3t5z34tc0 {  position: relative; --border-bottom: 1; --border-left: 0; --border-right: 0; --border-top: 0; --line-color-bottom: var(--tt-line-color); --line-color-left: var(--tt-line-color); --line-color-right: var(--tt-line-color); --line-color-top: var(--tt-line-color); --line-width-bottom: 0.08em; --line-width-left: 0.1em; --line-width-right: 0.1em; --line-width-top: 0.1em; --trim-bottom-left: 0%; --trim-bottom-right: 0%; --trim-left-bottom: 0%; --trim-left-top: 0%; --trim-right-bottom: 0%; --trim-right-top: 0%; --trim-top-left: 0%; --trim-top-right: 0%; ; text-align: left; font-size: 0.64em }
+    #tinytable_95eeolh5vfcrodjir6vu td.tinytable_css_k4lygv7y4yqcwz2r1o89, #tinytable_95eeolh5vfcrodjir6vu th.tinytable_css_k4lygv7y4yqcwz2r1o89 { text-align: left; font-size: 0.64em }
+    #tinytable_95eeolh5vfcrodjir6vu td.tinytable_css_4k65mhy7e0qmleerbtow, #tinytable_95eeolh5vfcrodjir6vu th.tinytable_css_4k65mhy7e0qmleerbtow {  position: relative; --border-bottom: 1; --border-left: 0; --border-right: 0; --border-top: 1; --line-color-bottom: #8b743d; --line-color-left: var(--tt-line-color); --line-color-right: var(--tt-line-color); --line-color-top: var(--tt-line-color); --line-width-bottom: 0.15em; --line-width-left: 0.1em; --line-width-right: 0.1em; --line-width-top: 0.08em; --trim-bottom-left: 0%; --trim-bottom-right: 0%; --trim-left-bottom: 0%; --trim-left-top: 0%; --trim-right-bottom: 0%; --trim-right-top: 0%; --trim-top-left: 0%; --trim-top-right: 0%; ; font-weight: bold; text-align: left; font-size: 0.64em }
+    </style>
+    <div class="container">
+      <table class="tinytable" id="tinytable_95eeolh5vfcrodjir6vu" style="width: auto; margin-left: auto; margin-right: auto;" data-quarto-disable-processing="true">
+        
+        <thead>
+              <tr>
+                <th scope="col" data-row="0" data-col="1">Provider</th>
+                <th scope="col" data-row="0" data-col="2">Flagship</th>
+                <th scope="col" data-row="0" data-col="3">Price/mo</th>
+              </tr>
+        </thead>
+        
+        <tbody>
+                <tr>
+                  <td data-row="1" data-col="1">OpenAI</td>
+                  <td data-row="1" data-col="2">GPT-6.3 Astra</td>
+                  <td data-row="1" data-col="3">¥3,354 ($500)</td>
+                </tr>
+                <tr>
+                  <td data-row="2" data-col="1">Kimi</td>
+                  <td data-row="2" data-col="2">Kimi K3.1 Pro</td>
+                  <td data-row="2" data-col="3">¥1,399</td>
+                </tr>
+                <tr>
+                  <td data-row="3" data-col="1">Claude</td>
+                  <td data-row="3" data-col="2">Opus 5.5</td>
+                  <td data-row="3" data-col="3">¥1,341 ($200)</td>
+                </tr>
+                <tr>
+                  <td data-row="4" data-col="1">Gemini</td>
+                  <td data-row="4" data-col="2">Gemini 4 Carbon</td>
+                  <td data-row="4" data-col="3">¥1,341 ($199.99)</td>
+                </tr>
+                <tr>
+                  <td data-row="5" data-col="1">Qwen</td>
+                  <td data-row="5" data-col="2">Qwen4-Max</td>
+                  <td data-row="5" data-col="3">¥312</td>
+                </tr>
+        </tbody>
+      </table>
+    </div>
+<!-- hack to avoid NA insertion in last line -->
+</div>
+</div>
+</div><div class="column fragment" style="width:48%;">
+<div class="quarto-figure quarto-figure-center">
+<figure>
+<p><a href="https://drhuyue.site:10002/sammo3182/figure/inequality_ai_ai_skills_tree.jpg" class="lightbox" data-gallery="quarto-lightbox-gallery-1"><img data-src="https://drhuyue.site:10002/sammo3182/figure/inequality_ai_ai_skills_tree.jpg" class="quarto-figure quarto-figure-center" height="380"></a></p>
+</figure>
+</div>
+</div></div>
+<ul>
+<li><span class="red">Emotions</span>: which discrete feelings does AI inequality arouse?</li>
+<li><span class="red">Political support</span>: does awareness shake policy and regime confidence?</li>
+<li><span class="red">Money vs.&nbsp;mastery</span>: do economic and skill divides diverge?</li>
+</ul>
+<aside class="notes">
+<p>Auto-updated 2026-12-16 (1 USD = 6.71 RMB); top personal tier.</p>
+<p>AI begins to shape people’s experience before they ever use it. On the left, top personal subscriptions to frontier models (auto-updated at render time via official pricing pages and live USD-to-RMB exchange rates) now run from several hundred to over three thousand yuan per month (even entry paid tiers sit around $20/month, and Qwen’s consumer App Flagship is 128 RMB/month), putting frontier capability far out of reach for ordinary students. On the right, the practical skills needed to use AI effectively are shifting rapidly from legacy prompt engineering up through RAG/MCP, agentic workflows, context and harness engineering, to recursive self-improvement (RSI).</p>
+<p>Where governments promote AI as a declared national strategy (as China has since 2017), unequal access and skill carry stakes beyond personal productivity: they shape emotional readiness to collaborate with AI and citizens’ faith in the state.</p>
+<style type="text/css">
+        span.MJX_Assistive_MathML {
+          position:absolute!important;
+          clip: rect(1px, 1px, 1px, 1px);
+          padding: 1px 0 0 0!important;
+          border: 0!important;
+          height: 1px!important;
+          width: 1px!important;
+          overflow: hidden!important;
+          display:block!important;
+      }</style></aside>
+</section>
+<section id="from-ai-contact-to-ai-inequality" class="slide level2">
+<h2>From AI Contact to AI Inequality</h2>
+<ul>
+<li>AI inequality: uneven <span class="red">material access</span> and <span class="red">usage skill</span> <span class="citation" data-cites="VanDeursenVanDijk2019 Hargittai2002">(<a href="#/reference" role="doc-biblioref" onclick="">van Deursen and van Dijk 2019</a>; <a href="#/reference" role="doc-biblioref" onclick="">Hargittai 2002</a>)</span></li>
+<li>Unequal technological gains sharpen conflict and populism <span class="citation" data-cites="Juma2016 Frey2019 AcemogluRestrepo2019">(<a href="#/reference" role="doc-biblioref" onclick="">Juma 2016</a>; <a href="#/reference" role="doc-biblioref" onclick="">Frey 2019</a>; <a href="#/reference" role="doc-biblioref" onclick="">Acemoglu and Restrepo 2019</a>)</span></li>
+</ul>
+<div class="fragment">
+<div class="callout callout-important callout-titled callout-style-default">
+<div class="callout-body">
+<div class="callout-title">
+<div class="callout-icon-container">
+<i class="callout-icon"></i>
+</div>
+<p><strong>Two Disconnected Literatures</strong></p>
+</div>
+<div class="callout-content">
+<div class="columns">
+<div class="column" style="width:50%;">
+<ul>
+<li><strong>AI Psychology</strong> <span class="citation" data-cites="BastaniEtAl2025 YamEtAl2023 TangEtAl2023">(<a href="#/reference" role="doc-biblioref" onclick="">Bastani et al. 2025</a>; <a href="#/reference" role="doc-biblioref" onclick="">Yam et al. 2023</a>; <a href="#/reference" role="doc-biblioref" onclick="">Tang et al. 2023</a>)</span>
+<ul>
+<li>Focuses on direct human-AI interaction</li>
+<li>Learning illusions, job insecurity, loneliness</li>
+<li><em>Premise: effects only after use</em></li>
+</ul></li>
+</ul>
+</div><div class="column" style="width:50%;">
+<ul>
+<li><strong>Inequality &amp; Politics</strong> <span class="citation" data-cites="SmithEtAl2012 JinEtAl2024 BorweinEtAl2026">(<a href="#/reference" role="doc-biblioref" onclick="">Smith et al. 2012</a>; <a href="#/reference" role="doc-biblioref" onclick="">Jin et al. 2024</a>; <a href="#/reference" role="doc-biblioref" onclick="">Borwein et al. 2026</a>)</span>
+<ul>
+<li>Inequality stirs emotions &amp; lowers trust</li>
+<li>Focuses on income gaps or job loss</li>
+<li>Tracks policy demand, not regime legitimacy</li>
+</ul></li>
+</ul>
+</div></div>
+</div>
+</div>
+</div>
+</div>
+<div class="fragment">
+<div class="callout callout-warning callout-titled callout-style-default">
+<div class="callout-body">
+<div class="callout-title">
+<div class="callout-icon-container">
+<i class="callout-icon"></i>
+</div>
+<p><strong>Unresolved Empirical Gaps</strong></p>
+</div>
+<div class="callout-content">
+<ol type="1">
+<li>AI contact → pre-use distributional awareness <span class="red">ignored</span></li>
+<li>Policy demands → specific &amp; diffuse state support <span class="red">untested</span></li>
+<li>Undifferentiated threat → economic vs.&nbsp;skill gaps <span class="red">unseparated</span></li>
+</ol>
+</div>
+</div>
+</div>
+</div>
+<aside class="notes">
+<p>Psychological research on generative AI has grown rapidly around direct use: overestimating learning, workplace replacement anxiety, social penalties, and chatbot loneliness. Meanwhile, digital inequality research documents material access and skill gaps, and political inequality research shows distributive unfairness shapes emotions and attitudes toward government.</p>
+<p>Yet three gaps remain: (1) we rarely study how awareness of AI inequality affects people before direct use; (2) pioneering AI-inequality work (e.g., Borwein et al.&nbsp;2026) focuses on workplace adoption and policy demands rather than specific and diffuse political support; and (3) economic and skill dimensions of AI inequality have not been separated experimentally.</p>
+<style type="text/css">
+        span.MJX_Assistive_MathML {
+          position:absolute!important;
+          clip: rect(1px, 1px, 1px, 1px);
+          padding: 1px 0 0 0!important;
+          border: 0!important;
+          height: 1px!important;
+          width: 1px!important;
+          overflow: hidden!important;
+          display:block!important;
+      }</style></aside>
+</section>
+<section id="theoretical-framework" class="slide level2">
+<h2>Theoretical Framework</h2>
+<div class="columns">
+<div class="column" style="width:50%;">
+<p><strong>Money</strong> (economic inequality)</p>
+<ul>
+<li>Family wealth buys premium subscriptions</li>
+<li>Appraised as <span class="red">unearned</span> <span class="citation" data-cites="SmithHuo2014 McCall2013">(<a href="#/reference" role="doc-biblioref" onclick="">Smith and Huo 2014</a>; <a href="#/reference" role="doc-biblioref" onclick="">McCall 2013</a>)</span></li>
+<li>Primary emotion: <span class="red">anger</span> <span class="citation" data-cites="Lazarus1993">(<a href="#/reference" role="doc-biblioref" onclick="">Lazarus 1993</a>)</span></li>
+<li>External blame → state accountability <span class="citation" data-cites="Easton1975">(<a href="#/reference" role="doc-biblioref" onclick="">Easton 1975</a>)</span></li>
+</ul>
+</div><div class="column" style="width:50%;">
+<p><strong>Mastery</strong> (skill inequality)</p>
+<ul>
+<li>Prompting &amp; tool choice learned via practice</li>
+<li>Appraised as <span class="red">earned</span> <span class="citation" data-cites="ShariffWiwadAknin2016 LiHu2021">(<a href="#/reference" role="doc-biblioref" onclick="">Shariff et al. 2016</a>; <a href="#/reference" role="doc-biblioref" onclick="">Li and Hu 2021</a>)</span></li>
+<li>Primary emotions: <span class="red">fear &amp; envy</span> <span class="citation" data-cites="SmithEllsworth1985 SmithKim2007">(<a href="#/reference" role="doc-biblioref" onclick="">Smith and Ellsworth 1985</a>; <a href="#/reference" role="doc-biblioref" onclick="">Smith and Kim 2007</a>)</span></li>
+<li>Peer competition → coping</li>
+</ul>
+</div></div>
+<div class="fragment">
+<div class="callout callout-note callout-titled callout-style-default">
+<div class="callout-body">
+<div class="callout-title">
+<div class="callout-icon-container">
+<i class="callout-icon"></i>
+</div>
+<p><strong>Connection</strong></p>
+</div>
+<div class="callout-content">
+<ul>
+<li><span class="red">Framing</span> <span class="citation" data-cites="Entman1993">(<a href="#/reference" role="doc-biblioref" onclick="">Entman 1993</a>)</span>: salient source governs perceived deservingness &amp; emotional force</li>
+<li><span class="red">Political support</span> <span class="citation" data-cites="Easton1975">(<a href="#/reference" role="doc-biblioref" onclick="">Easton 1975</a>)</span>: specific policy performance → diffuse regime goodwill</li>
+</ul>
+</div>
+</div>
+</div>
+</div>
+<aside class="notes">
+<p>We combine appraisal theory of emotion, relative deprivation theory, framing theory, and Easton’s typology of political support.</p>
+<p>Under appraisal theory, events threatening personal or group goals trigger negative emotions; specific emotions depend on blame and coping appraisals. Under relative deprivation theory, perceived deservingness (unearned vs.&nbsp;earned) drives resentment more than gap size alone.</p>
+<p>Economic AI inequality appears unearned (bought with family money) and invites external blame directed at a state promoting AI without securing affordable access, fitting anger and stronger erosion of specific and diffuse support. Skill AI inequality appears learnable and earned, presenting uncertain future competition with similar peers, fitting fear and benign envy with weaker blame on the state.</p>
+<!-- [Suggest] A two-branch conceptual flowchart contrasting Money (Unearned advantage -> External blame -> Anger & Lower Support) vs. Mastery (Earned advantage -> Peer threat & uncertainty -> Fear/Envy & Weaker State Blame) -->
+<style type="text/css">
+        span.MJX_Assistive_MathML {
+          position:absolute!important;
+          clip: rect(1px, 1px, 1px, 1px);
+          padding: 1px 0 0 0!important;
+          border: 0!important;
+          height: 1px!important;
+          width: 1px!important;
+          overflow: hidden!important;
+          display:block!important;
+      }</style></aside>
+</section>
+<section id="hypotheses" class="slide level2">
+<h2>Hypotheses</h2>
+<div class="columns">
+<div class="column" style="width:50%;">
+<p><strong>Overall Exposure</strong></p>
+<ul>
+<li>H<sub>1</sub>: AI inequality → negative emotions <span class="blue">↑</span></li>
+<li>H<sub>2a</sub>: AI inequality → specific AI policy support <span class="red">↓</span></li>
+<li>H<sub>2b</sub>: AI inequality → diffuse system confidence <span class="red">↓</span></li>
+</ul>
+</div><div class="column" style="width:50%;">
+<p><strong>Money vs.&nbsp;Mastery</strong></p>
+<ul>
+<li>H<sub>3a</sub>: Economic frame → anger <span class="blue">↑</span></li>
+<li>H<sub>3b</sub>: Skill frame → fear &amp; envy <span class="blue">↑</span></li>
+<li>H<sub>3c</sub>: Economic <span class="red">&gt;</span> Skill on emotions &amp; support</li>
+</ul>
+</div></div>
+<aside class="notes">
+<p>All six hypotheses were preregistered on OSF prior to data analysis.</p>
+<p>H1 tests whether AI inequality awareness raises negative emotions (anger, fear, envy, sadness), with joy serving as a robustness check. H2a tests specific support (confidence in national AI policy; support for the national AI strategy) and H2b tests diffuse support (confidence in the political system), expecting diffuse support to move less than specific support.</p>
+<p>H3a and H3b map distinct discrete emotions to each frame. H3c requires a statistically significant direct contrast between the economic-inequality and skill-inequality arms, not merely a significant-versus-null pattern against control.</p>
+<style type="text/css">
+        span.MJX_Assistive_MathML {
+          position:absolute!important;
+          clip: rect(1px, 1px, 1px, 1px);
+          padding: 1px 0 0 0!important;
+          border: 0!important;
+          height: 1px!important;
+          width: 1px!important;
+          overflow: hidden!important;
+          display:block!important;
+      }</style></aside>
+</section>
+<section id="research-design" class="slide level2">
+<h2>Research Design</h2>
+<p>Treatment: Skill-inequality frame vs.&nbsp;Economic-inequality frame vs.&nbsp;Control</p>
+<div class="columns">
+<div class="column fragment" style="width:50%;">
+<p><strong>Survey Experiment</strong></p>
+<ul>
+<li>CVS-College 2026: <span class="red">N = 2,000</span> (31 provinces)</li>
+<li>High ecological salience: <span class="red">80%</span> weekly AI users</li>
+<li>3 randomized arms: Control, Skill, Economic</li>
+</ul>
+</div><div class="column fragment" style="width:50%;">
+<p><strong>Outcomes &amp; Estimation</strong></p>
+<ul>
+<li>Emotions (1 to 5): anger, fear, envy, sadness, joy</li>
+<li>Specific support: AI policy confidence, AI strategy support</li>
+<li>Diffuse support: confidence in political system</li>
+</ul>
+</div></div>
+<aside class="notes">
+<p>The experiment was embedded in the May 2026 wave of the China Value Survey (CVS-College 2026), quota-sampled across all 31 mainland provinces and gender proportional to Ministry of Education full-time enrollment records, with an attention check (N = 2,000 valid respondents).</p>
+<p>China offers strong ecological validity because the central government has explicitly led AI strategy since 2017 (Roberts et al.&nbsp;2021). College students share a common understanding of the policy object, routinely use AI (80% at least weekly; 72% up to 1 hour/day), and vary widely in family income and AI skill.</p>
+<p>Models estimate average treatment effects via OLS with HC2 robust standard errors (Lin 2013), adjusting for personal demographics, family background, educational status, AI usage/literacy, and province fixed effects. Robustness checks with AIPW, prognostic scores, and causal forests yield identical patterns.</p>
+<style type="text/css">
+        span.MJX_Assistive_MathML {
+          position:absolute!important;
+          clip: rect(1px, 1px, 1px, 1px);
+          padding: 1px 0 0 0!important;
+          border: 0!important;
+          height: 1px!important;
+          width: 1px!important;
+          overflow: hidden!important;
+          display:block!important;
+      }</style></aside>
+</section>
+<section id="finding-money-stirs-stronger-emotions" class="slide level2">
+<h2>Finding: Money Stirs Stronger Emotions</h2>
+<div class="overlay-container">
+<div class="overlay-image">
+<div class="quarto-figure quarto-figure-center">
+<figure>
+<p><a href="https://drhuyue.site:10002/sammo3182/figure/inequality_ai_ai_result_emotion.png" class="lightbox" data-gallery="quarto-lightbox-gallery-2"><img data-src="https://drhuyue.site:10002/sammo3182/figure/inequality_ai_ai_result_emotion.png" class="quarto-figure quarto-figure-center" height="600"></a></p>
+</figure>
+</div>
+</div>
+<div class="overlay-text-over fragment">
+<div class="columns">
+<div class="column" style="width:50%;">
+<p><em>Economic vs.&nbsp;Control</em></p>
+<ul>
+<li>Anger <span class="blue">↑</span> / Envy <span class="blue">↑</span> / Sadness <span class="blue">↑</span></li>
+<li>Joy <span class="red">↓</span> / <span class="grayLight">Fear &amp; Surprise</span></li>
+</ul>
+</div><div class="column" style="width:50%;">
+<p><em>Skill vs.&nbsp;Control &amp; Direct Contrast</em></p>
+<ul>
+<li>Skill: Anger <span class="blue">↑</span> / Envy <span class="blue">↑</span> / <span class="grayLight">Fear, Sadness, Joy</span></li>
+<li>Economic <span class="red">&gt;</span> Skill: Anger, Envy, Sadness <span class="blue">↑</span></li>
+</ul>
+</div></div>
+</div>
+</div>
+<aside class="notes">
+<p>OLS average treatment effects with 95% confidence intervals (HC2 robust SEs, full covariates, province FE):</p>
+<p>Economic vs.&nbsp;Control: Anger +0.266*** (SE 0.060), Envy +0.264*** (0.058), Sadness +0.189** (0.058), Joy -0.182** (0.058); Fear +0.062 (0.059) and Surprise +0.102 (0.062) are not significant.</p>
+<p>Skill vs.&nbsp;Control: Anger +0.123* (0.058), Envy +0.113* (0.056); Fear +0.094 (0.060), Sadness +0.062 (0.057), Joy -0.109 (0.058), and Surprise +0.046 (0.061) are not significant.</p>
+<p>Direct contrast (Economic vs.&nbsp;Skill): significantly larger effects on Anger (+0.143<em>, SE 0.060), Envy (+0.151</em>, 0.059), and Sadness (+0.127*, 0.058).</p>
+<p>Verdict: H1, H3a, and the emotional arm of H3c are strongly supported; H3b is only partially supported (envy increases modestly, fear is null, and skill also stirs smaller anger). All patterns hold under AIPW, prognostic score, and causal forest checks.</p>
+<style type="text/css">
+        span.MJX_Assistive_MathML {
+          position:absolute!important;
+          clip: rect(1px, 1px, 1px, 1px);
+          padding: 1px 0 0 0!important;
+          border: 0!important;
+          height: 1px!important;
+          width: 1px!important;
+          overflow: hidden!important;
+          display:block!important;
+      }</style></aside>
+</section>
+<section id="finding-steady-political-support" class="slide level2">
+<h2>Finding: Steady Political Support?</h2>
+<div class="overlay-container">
+<div class="overlay-image">
+<div class="quarto-figure quarto-figure-center">
+<figure>
+<p><a href="https://drhuyue.site:10002/sammo3182/figure/inequality_ai_ai_result_support.png" class="lightbox" data-gallery="quarto-lightbox-gallery-3"><img data-src="https://drhuyue.site:10002/sammo3182/figure/inequality_ai_ai_result_support.png" class="quarto-figure quarto-figure-center" height="600"></a></p>
+</figure>
+</div>
+</div>
+<div class="overlay-text-over fragment">
+<ul>
+<li>Specific &amp; diffuse support: <span class="grayLight">all contrasts null</span> (H<sub>2a</sub>, H<sub>2b</sub>, political H<sub>3c</sub> rejected)</li>
+<li>Shaken feelings → steady average support</li>
+<li>Core puzzle: genuine resilience, or <span class="red">canceling subgroup polarization</span>?</li>
+</ul>
+</div>
+</div>
+<aside class="notes">
+<p>Across all three political support outcomes and all three contrasts, average treatment effects are statistically indistinguishable from zero:</p>
+<ul>
+<li>Confidence in national AI policy: Economic vs.&nbsp;control +0.017 (0.038); Skill vs.&nbsp;control -0.046 (0.039); Economic vs.&nbsp;skill +0.063 (0.039).</li>
+<li>Support for national AI strategy: Economic vs.&nbsp;control -0.004 (0.034); Skill vs.&nbsp;control -0.041 (0.035); Economic vs.&nbsp;skill +0.037 (0.035).</li>
+<li>Confidence in the political system: Economic vs.&nbsp;control -0.032 (0.041); Skill vs.&nbsp;control -0.030 (0.041); Economic vs.&nbsp;skill -0.002 (0.042).</li>
+</ul>
+<p>While Easton predicts diffuse support is sticky, specific policy support should respond to immediate performance shocks. Why did neither move on average? We next conduct exploratory (non-preregistered) subgroup analyses to test whether opposing reactions cancel out in the aggregate.</p>
+<style type="text/css">
+        span.MJX_Assistive_MathML {
+          position:absolute!important;
+          clip: rect(1px, 1px, 1px, 1px);
+          padding: 1px 0 0 0!important;
+          border: 0!important;
+          height: 1px!important;
+          width: 1px!important;
+          overflow: hidden!important;
+          display:block!important;
+      }</style></aside>
+</section>
+<section id="solving-the-puzzle-two-paths-to-polarization" class="slide level2">
+<h2>Solving the Puzzle: Two Paths to Polarization</h2>
+<ul>
+<li>Attribution split <span class="citation" data-cites="Iyengar1991">(<a href="#/reference" role="doc-biblioref" onclick="">Iyengar 1991</a>)</span>: <span class="red">causal blame</span> (support <span class="red">↓</span>) vs.&nbsp;<span class="red">remedial refuge</span> (support <span class="blue">↑</span>)</li>
+</ul>
+<div class="columns">
+<div class="column" style="width:50%;">
+<p><strong>Path 1: Economic Position</strong> <span class="citation" data-cites="KrausEtAl2009 McCallEtAl2017">(<a href="#/reference" role="doc-biblioref" onclick="">Kraus et al. 2009</a>; <a href="#/reference" role="doc-biblioref" onclick="">McCall et al. 2017</a>)</span></p>
+<ul>
+<li>Operationalized by <span class="red">family income</span></li>
+<li>Low income (victim) → blames state → support <span class="red">↓</span></li>
+<li>High income (bystander) → seeks fix → support <span class="blue">↑</span></li>
+</ul>
+</div><div class="column" style="width:50%;">
+<p><strong>Path 2: Value Orientation</strong> <span class="citation" data-cites="BlancharEidelman2019 KayEtAl2008">(<a href="#/reference" role="doc-biblioref" onclick="">Blanchar and Eidelman 2019</a>; <a href="#/reference" role="doc-biblioref" onclick="">Kay et al. 2008</a>)</span></p>
+<ul>
+<li>Operationalized by <span class="red">traditionality</span> (3-item IRT)</li>
+<li>Low traditionality → performance audit → support <span class="red">↓</span></li>
+<li>High traditionality → state refuge → support <span class="blue">↑</span></li>
+</ul>
+</div></div>
+<aside class="notes">
+<p>Iyengar (1991) distinguishes causal responsibility (who created the problem) from treatment responsibility (who should fix it). When exposed to unearned economic AI inequality, the same negative emotion can push citizens in opposite directions depending on which role they assign to the state.</p>
+<p>Path 1 (Economic position): Lower-income students experience the subscription barrier directly and attribute it contextually to state failure (Kraus et al.&nbsp;2009), lowering confidence; higher-income bystanders read blocked opportunity as a problem for government to fix (McCall et al.&nbsp;2017), raising confidence.</p>
+<p>Path 2 (Value orientation): Measured via non-political family/social traditionality (deferring to elders/authority, importance of traditional values, gendered social roles; Farh et al.&nbsp;1997; Zhai 2018), avoiding tautology with political support. Low-traditionality students audit the state on delivery (Jin et al.&nbsp;2024) and lose confidence; high-traditionality students rely on compensatory control (Kay et al.&nbsp;2008) and rally to the state as a refuge.</p>
+<p>We model both moderators simultaneously for the economic-inequality frame with all covariates and province FE.</p>
+<!-- [Suggest] A diverging fork diagram from "Economic AI Inequality -> Negative Emotion" splitting into "Causal Blame (State Failed -> Support ↓)" vs. "Remedial Refuge (State Fixes -> Support ↑)" -->
+<style type="text/css">
+        span.MJX_Assistive_MathML {
+          position:absolute!important;
+          clip: rect(1px, 1px, 1px, 1px);
+          padding: 1px 0 0 0!important;
+          border: 0!important;
+          height: 1px!important;
+          width: 1px!important;
+          overflow: hidden!important;
+          display:block!important;
+      }</style></aside>
+</section>
+<section id="exploration-economic-position" class="slide level2">
+<h2>Exploration: Economic Position</h2>
+<div class="quarto-figure quarto-figure-center">
+<figure>
+<p><a href="https://drhuyue.site:10002/sammo3182/figure/inequality_ai_ai_income.png" class="lightbox" data-gallery="quarto-lightbox-gallery-4"><img data-src="https://drhuyue.site:10002/sammo3182/figure/inequality_ai_ai_income.png" class="quarto-figure quarto-figure-center" height="600"></a></p>
+</figure>
+</div>
+<aside class="notes">
+<p>Holding traditionality at its sample mean, family income does not moderate the economic-inequality frame on any political support measure.</p>
+<p>95% confidence intervals for the min-to-max change across the 24 income brackets all cross zero: - Confidence in national AI policy: [-0.361, 0.343] - Support for national AI strategy: [-0.305, 0.359] - Confidence in the political system: [-0.211, 0.542]</p>
+<p>Substantively, because most college students still depend on family finances rather than independent market wages, economic standing alone may be too compressed to activate a direct victim-versus-bystander split.</p>
+<style type="text/css">
+        span.MJX_Assistive_MathML {
+          position:absolute!important;
+          clip: rect(1px, 1px, 1px, 1px);
+          padding: 1px 0 0 0!important;
+          border: 0!important;
+          height: 1px!important;
+          width: 1px!important;
+          overflow: hidden!important;
+          display:block!important;
+      }</style></aside>
+</section>
+<section id="exploration-value-orientation" class="slide level2">
+<h2>Exploration: Value Orientation</h2>
+<div class="quarto-figure quarto-figure-center">
+<figure>
+<p><a href="https://drhuyue.site:10002/sammo3182/figure/inequality_ai_ai_values.png" class="lightbox" data-gallery="quarto-lightbox-gallery-5"><img data-src="https://drhuyue.site:10002/sammo3182/figure/inequality_ai_ai_values.png" class="quarto-figure quarto-figure-center" height="420"></a></p>
+</figure>
+</div>
+<aside class="notes">
+<p>Holding family income at its sample mean, traditionality significantly polarizes the economic-inequality frame’s effect on two of the three outcomes:</p>
+<ul>
+<li>Confidence in national AI policy: min-to-max change 95% CI [0.201, 1.128]. Significantly negative at low traditionality, significantly positive at high traditionality.</li>
+<li>Confidence in the political system: min-to-max change 95% CI [0.136, 1.163]. Same polarization pattern, with the crossover occurring further up the traditionality scale.</li>
+<li>Support for the national AI strategy: min-to-max change 95% CI [-0.25, 0.611] (not significant).</li>
+</ul>
+<p>The aggregate null in Finding 2 therefore reflects offsetting subgroup movements rather than an unmoved public. Note again that this moderation test is exploratory (not preregistered) and requires preregistered replication.</p>
+<style type="text/css">
+        span.MJX_Assistive_MathML {
+          position:absolute!important;
+          clip: rect(1px, 1px, 1px, 1px);
+          padding: 1px 0 0 0!important;
+          border: 0!important;
+          height: 1px!important;
+          width: 1px!important;
+          overflow: hidden!important;
+          display:block!important;
+      }</style></aside>
+</section>
+<section id="mechanism-check-values-not-desirability" class="slide level2">
+<h2>Mechanism Check: Values, Not Desirability</h2>
+<div class="columns">
+<div class="column" style="width:55%;">
+<div class="quarto-figure quarto-figure-center">
+<figure>
+<p><a href="https://drhuyue.site:10002/sammo3182/figure/inequality_ai_ai_profile.png" class="lightbox" data-gallery="quarto-lightbox-gallery-6"><img data-src="https://drhuyue.site:10002/sammo3182/figure/inequality_ai_ai_profile.png" class="quarto-figure quarto-figure-center" height="600"></a></p>
+</figure>
+</div>
+</div><div class="column" style="width:45%;">
+<ul>
+<li>Not desirability: <span class="red">74.7% non-CPC</span> in high-traditionality group</li>
+<li>Top RF predictors: expression, attention, <span class="red">family income</span></li>
+<li>Not weaker distress: negative emotions <span class="grayLight">unmoderated</span></li>
+<li>Specific to money: skill-frame moderation <span class="grayLight">null</span></li>
+<li>Indirect route: income shapes values → attribution</li>
+</ul>
+</div></div>
+<aside class="notes">
+<p>Could high-traditionality polarization simply reflect political desirability bias among politically disciplined students? Three pieces of evidence argue against that account:</p>
+<ol type="1">
+<li>Among the 577 students (28.9% of sample) who agreed or strongly agreed with all three traditionality statements, 74.7% are NOT members of the Communist Party of China (CPC).</li>
+<li>A held-out random forest predicting traditionality from demographic, family, educational, and behavioral features shows CPC membership is NOT a top predictor. Top predictors are political expression frequency, political attention, and family income (shown in the partial dependence plots). Family income thus re-enters indirectly through value orientation.</li>
+<li>Additional appendix checks confirm that (a) negative emotions (anger, fear, envy, sadness) are NOT moderated by traditionality, ruling out the idea that high-traditionality students simply felt less distress (in fact joy dropped more steeply among them), and (b) traditionality does NOT moderate political support under the skill-inequality frame.</li>
+</ol>
+<style type="text/css">
+        span.MJX_Assistive_MathML {
+          position:absolute!important;
+          clip: rect(1px, 1px, 1px, 1px);
+          padding: 1px 0 0 0!important;
+          border: 0!important;
+          height: 1px!important;
+          width: 1px!important;
+          overflow: hidden!important;
+          display:block!important;
+      }</style></aside>
+</section>
+<section id="conclusion-implications" class="slide level2">
+<h2>Conclusion &amp; Implications</h2>
+<ol type="1">
+<li>Money hurts more than mastery</li>
+<li>Average stability masks polarization</li>
+<li>Values steer state attribution</li>
+<li>Not political desirability</li>
+</ol>
+<p><strong>Theoretical Contribution</strong>: Bridges AI psychology with structural digital inequality.</p>
+<div class="fragment">
+<blockquote>
+<p><span class="red large">让人工智能更好造福人民</span></p>
+</blockquote>
+<div style="text-align: right; font-size: 0.75em; margin-top: -0.5em;">
+<p>— 习近平（2026 年世界人工智能大会开幕式）</p>
+</div>
+</div>
+<aside class="notes">
+<p>Three frontiers extend this agenda, with direct relevance to China-South Korea comparative discussions at this workshop:</p>
+<ol type="1">
+<li>Comparative governance (Roberts et al.&nbsp;2021): China’s state-led AI strategy gives citizens a clear political referent. Testing these dynamics in South Korea or other market-led, electoral-partisan AI governance environments can clarify whether the state-as-refuge pathway requires a state-led model or generalizes across political systems.</li>
+<li>Working-age populations (Druckman &amp; Kam 2011): Students vary in skills, family constraints, and traditionality, but face compressed independent income and workplace exposure; working-age samples will test whether direct economic standing activates alongside cultural values.</li>
+<li>Temporal and mechanistic tests: Tracking repeated exposure over time and directly measuring causal vs.&nbsp;treatment responsibility attributions in preregistered follow-ups.</li>
+</ol>
+<style type="text/css">
+        span.MJX_Assistive_MathML {
+          position:absolute!important;
+          clip: rect(1px, 1px, 1px, 1px);
+          padding: 1px 0 0 0!important;
+          border: 0!important;
+          height: 1px!important;
+          width: 1px!important;
+          overflow: hidden!important;
+          display:block!important;
+      }</style></aside>
+</section>
+<section>
+<section id="thank-you" class="title-slide slide level1 center" data-background="#43464B">
+<h1>Thank you</h1>
+<div style="text-align: right; margin-top: 1em">
+<p><a href="https://github.com/sammo3182"><svg viewbox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="height:1em;position:relative;display:inline-block;top:.1em;" xmlns="http://www.w3.org/2000/svg"> <path d="M9 19c-5 1.5-5-2.5-7-3m14 6v-3.87a3.37 3.37 0 0 0-.94-2.61c3.14-.35 6.44-1.54 6.44-7A5.44 5.44 0 0 0 20 4.77 5.07 5.07 0 0 0 19.91 1S18.73.65 16 2.48a13.38 13.38 0 0 0-7 0C6.27.65 5.09 1 5.09 1A5.07 5.07 0 0 0 5 4.77a5.44 5.44 0 0 0-1.5 3.78c0 5.42 3.3 6.61 6.44 7A3.37 3.37 0 0 0 9 18.13V22"></path></svg>&nbsp; sammo3182</a></p>
+<p><a href="mailto:yuehu@tsinghua.edu.cn"><svg viewbox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="height:1em;position:relative;display:inline-block;top:.1em;" xmlns="http://www.w3.org/2000/svg"> <path d="M4 4h16c1.1 0 2 .9 2 2v12c0 1.1-.9 2-2 2H4c-1.1 0-2-.9-2-2V6c0-1.1.9-2 2-2z"></path> <polyline points="22,6 12,13 2,6"></polyline></svg>&nbsp; yuehu@tsinghua.edu.cn</a></p>
+<p><a href="https://sammo3182.github.io/"><svg viewbox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="height:1em;position:relative;display:inline-block;top:.1em;" xmlns="http://www.w3.org/2000/svg"> <circle cx="12" cy="12" r="10"></circle> <line x1="2" y1="12" x2="22" y2="12"></line> <path d="M12 2a15.3 15.3 0 0 1 4 10 15.3 15.3 0 0 1-4 10 15.3 15.3 0 0 1-4-10 15.3 15.3 0 0 1 4-10z"></path></svg>&nbsp; https://sammo3182.github.io/</a></p>
+<p><a href="https://user-images.githubusercontent.com/6463211/232207708-b0e64eee-7fb3-45a4-9779-ec52397f786c.png" class="lightbox" data-gallery="quarto-lightbox-gallery-7"><img data-src="https://user-images.githubusercontent.com/6463211/232207708-b0e64eee-7fb3-45a4-9779-ec52397f786c.png" height="250"></a></p>
+</div>
+</section>
+<section id="reference" class="slide level2 smaller scrollable">
+<h2>Reference</h2>
+<div id="refs" class="references csl-bib-body hanging-indent" role="list">
+<div id="ref-AcemogluRestrepo2019" class="csl-entry" role="listitem">
+Acemoglu, Daron, and Pascual Restrepo. 2019. <span>“Automation and New Tasks: How Technology Displaces and Reinstates Labor.”</span> <em>Journal of Economic Perspectives</em> 33 (2): 3–30. <a href="https://doi.org/10.1257/jep.33.2.3">https://doi.org/10.1257/jep.33.2.3</a>.
+</div>
+<div id="ref-BastaniEtAl2025" class="csl-entry" role="listitem">
+Bastani, Hamsa, Osbert Bastani, Alp Sungu, Haosen Ge, Özge Kabakcı, and Rei Mariman. 2025. <span>“Generative AI Without Guardrails Can Harm Learning: Evidence from High School Mathematics.”</span> <em>Proceedings of the National Academy of Sciences</em> 122 (26): e2422633122. <a href="https://doi.org/10.1073/pnas.2422633122">https://doi.org/10.1073/pnas.2422633122</a>.
+</div>
+<div id="ref-BlancharEidelman2019" class="csl-entry" role="listitem">
+Blanchar, John C., and Scott Eidelman. 2019. <span>“Everything in Its Right Place: Tradition, Order, and the Legitimation of Long-Standing Inequality.”</span> In <em>The Social Psychology of Inequality</em>, edited by Jolanda Jetten and Kim Peters. Springer.
+</div>
+<div id="ref-BorweinEtAl2026" class="csl-entry" role="listitem">
+Borwein, Sophie, Beatrice Magistro, R Michael Alvarez, Bart Bonikowski, and Peter J Loewen. 2026. <span>“Causal Beliefs and the Potential for Political Backlash Against AI.”</span> <em>Public Opinion Quarterly</em>, June 12, nfag033. <a href="https://doi.org/10.1093/poq/nfag033">https://doi.org/10.1093/poq/nfag033</a>.
+</div>
+<div id="ref-VanDeursenVanDijk2019" class="csl-entry" role="listitem">
+Deursen, Alexander JAM van, and Jan AGM van Dijk. 2019. <span>“The First-Level Digital Divide Shifts from Inequalities in Physical Access to Inequalities in Material Access.”</span> <em>New Media &amp;Amp; Society</em> 21 (2): 354–75. <a href="https://doi.org/10.1177/1461444818797082">https://doi.org/10.1177/1461444818797082</a>.
+</div>
+<div id="ref-Easton1975" class="csl-entry" role="listitem">
+Easton, David. 1975. <span>“A Re-Assessment of the Concept of Political Support.”</span> <em>British Journal of Political Science</em> 5 (4): 435–57. <a href="https://doi.org/10.1017/S0007123400008309">https://doi.org/10.1017/S0007123400008309</a>.
+</div>
+<div id="ref-Entman1993" class="csl-entry" role="listitem">
+Entman, Robert M. 1993. <span>“Framing: Toward Clarification of a Fractured Paradigm.”</span> <em>Journal of Communication</em> 43 (4): 51–58. <a href="https://doi.org/10.1111/j.1460-2466.1993.tb01304.x">https://doi.org/10.1111/j.1460-2466.1993.tb01304.x</a>.
+</div>
+<div id="ref-Frey2019" class="csl-entry" role="listitem">
+Frey, Carl Benedikt. 2019. <em>The Technology Trap: Capital, Labor, and Power in the Age of Automation</em>. Princeton University Press. <a href="https://doi.org/10.2307/j.ctvc77cz1">https://doi.org/10.2307/j.ctvc77cz1</a>.
+</div>
+<div id="ref-Hargittai2002" class="csl-entry" role="listitem">
+Hargittai, Eszter. 2002. <span>“Second-Level Digital Divide: Differences in People’s Online Skills.”</span> <em>First Monday</em> 7 (4). <a href="https://doi.org/10.5210/fm.v7i4.942">https://doi.org/10.5210/fm.v7i4.942</a>.
+</div>
+<div id="ref-Iyengar1991" class="csl-entry" role="listitem">
+Iyengar, Shanto. 1991. <em>Is Anyone Responsible? How Television Frames Political Issues</em>. University of Chicago Press.
+</div>
+<div id="ref-JinEtAl2024" class="csl-entry" role="listitem">
+Jin, Shuai, Yue Hu, and Tianguang Meng. 2024. <span>“Why Economic Inequality Undermines Political Trust: An Analysis of Mechanisms.”</span> <em>Public Opinion Quarterly</em> 88 (2): 337–58. <a href="https://doi.org/10.1093/poq/nfae013">https://doi.org/10.1093/poq/nfae013</a>.
+</div>
+<div id="ref-Juma2016" class="csl-entry" role="listitem">
+Juma, Calestous. 2016. <em>Innovation and Its Enemies: Why People Resist New Technologies</em>. Oxford University Press. <a href="https://books.google.com?id=QZdHDAAAQBAJ">https://books.google.com?id=QZdHDAAAQBAJ</a>.
+</div>
+<div id="ref-KayEtAl2008" class="csl-entry" role="listitem">
+Kay, Aaron C., Danielle Gaucher, Jamie L. Napier, Mitchell J. Callan, and Kristin Laurin. 2008. <span>“God and the Government: Testing a Compensatory Control Mechanism for the Support of External Systems.”</span> <em>Journal of Personality and Social Psychology</em> 95 (1): 18–35. <a href="https://doi.org/10.1037/0022-3514.95.1.18">https://doi.org/10.1037/0022-3514.95.1.18</a>.
+</div>
+<div id="ref-KrausEtAl2009" class="csl-entry" role="listitem">
+Kraus, Michael W., Paul K. Piff, and Dacher Keltner. 2009. <span>“Social Class, Sense of Control, and Social Explanation.”</span> <em>Journal of Personality and Social Psychology</em> 97 (6): 992–1004. <a href="https://doi.org/10.1037/a0016357">https://doi.org/10.1037/a0016357</a>.
+</div>
+<div id="ref-Lazarus1993" class="csl-entry" role="listitem">
+Lazarus, R. S. 1993. <span>“From Psychological Stress to the Emotions: A History of Changing Outlooks.”</span> <em>Annual Review of Psychology</em> 44 (1): 1–22. <a href="https://doi.org/10.1146/annurev.ps.44.020193.000245">https://doi.org/10.1146/annurev.ps.44.020193.000245</a>.
+</div>
+<div id="ref-LiHu2021" class="csl-entry" role="listitem">
+Li, Angran, and Anning Hu. 2021. <span>“Community Contexts, Socioeconomic Status, and Meritocratic Beliefs and Perceptions in China.”</span> <em>Chinese Journal of Sociology</em> 7 (3): 470–93. <a href="https://doi.org/10.1177/2057150X211023235">https://doi.org/10.1177/2057150X211023235</a>.
+</div>
+<div id="ref-McCall2013" class="csl-entry" role="listitem">
+McCall, L. 2013. <em>The Undeserving Rich: <span>American</span> Beliefs about Inequality, Opportunity, and Redistribution</em>. Cambridge University Press.
+</div>
+<div id="ref-McCallEtAl2017" class="csl-entry" role="listitem">
+McCall, L., D. Burk, M. Laperrière, and J. A. Richeson. 2017. <span>“Exposure to Rising Inequality Shapes <span>Americans</span>’ Opportunity Beliefs and Policy Support.”</span> <em>Proceedings of the National Academy of Sciences</em> 114 (36): 9593–98. <a href="https://doi.org/10.1073/pnas.1706253114">https://doi.org/10.1073/pnas.1706253114</a>.
+</div>
+<div id="ref-ShariffWiwadAknin2016" class="csl-entry" role="listitem">
+Shariff, Azim F., Dylan Wiwad, and Lara B. Aknin. 2016. <span>“Income Mobility Breeds Tolerance for Income Inequality: Cross-National and Experimental Evidence.”</span> <em>Perspectives on Psychological Science</em> 11 (3): 373–80. <a href="https://doi.org/10.1177/1745691616635596">https://doi.org/10.1177/1745691616635596</a>.
+</div>
+<div id="ref-SmithEllsworth1985" class="csl-entry" role="listitem">
+Smith, Craig A., and Phoebe C. Ellsworth. 1985. <span>“Patterns of Cognitive Appraisal in Emotion.”</span> <em>Journal of Personality and Social Psychology</em> (US) 48 (4): 813–38. <a href="https://doi.org/10.1037/0022-3514.48.4.813">https://doi.org/10.1037/0022-3514.48.4.813</a>.
+</div>
+<div id="ref-SmithHuo2014" class="csl-entry" role="listitem">
+Smith, H. J., and Y. J. Huo. 2014. <span>“Relative Deprivation: How Subjective Experiences of Inequality Influence Social Behavior and Health.”</span> <em>Policy Insights from the Behavioral and Brain Sciences</em> 1 (1): 231–38. <a href="https://doi.org/10.1177/2372732214550165">https://doi.org/10.1177/2372732214550165</a>.
+</div>
+<div id="ref-SmithEtAl2012" class="csl-entry" role="listitem">
+Smith, Heather J., Thomas F. Pettigrew, Gina M. Pippin, and Silvana Bialosiewicz. 2012. <span>“Relative Deprivation: A Theoretical and Meta-Analytic Review.”</span> <em>Personality and Social Psychology Review</em> (US) 16 (3): 203–32. <a href="https://doi.org/10.1177/1088868311430825">https://doi.org/10.1177/1088868311430825</a>.
+</div>
+<div id="ref-SmithKim2007" class="csl-entry" role="listitem">
+Smith, Richard H., and Sung Hee Kim. 2007. <span>“Comprehending Envy.”</span> <em>Psychological Bulletin</em> 133 (1): 46–64. <a href="https://doi.org/10.1037/0033-2909.133.1.46">https://doi.org/10.1037/0033-2909.133.1.46</a>.
+</div>
+<div id="ref-TangEtAl2023" class="csl-entry" role="listitem">
+Tang, Pok Man, Joel Koopman, Ke Michael Mai, et al. 2023. <span>“No Person Is an Island: Unpacking the Work and After-Work Consequences of Interacting with Artificial Intelligence.”</span> <em>Journal of Applied Psychology</em> 108 (11): 1766–89. <a href="https://doi.org/10.1037/apl0001103">https://doi.org/10.1037/apl0001103</a>.
+</div>
+<div id="ref-YamEtAl2023" class="csl-entry" role="listitem">
+Yam, Kai Chi, Pok Man Tang, Joshua Conrad Jackson, Runkun Su, and Kurt Gray. 2023. <span>“The Rise of Robots Increases Job Insecurity and Maladaptive Workplace Behaviors: Multimethod Evidence.”</span> <em>Journal of Applied Psychology</em> 108 (5): 850–70. <a href="https://doi.org/10.1037/apl0001045">https://doi.org/10.1037/apl0001045</a>.
+</div>
+</div>
+</section></section>
+<section>
+<section id="appendix" class="title-slide slide level1 appendix center" data-visibility="uncounted">
+<h1>Appendix</h1>
+
+</section>
+<section id="experimental-framing-vignettes" class="slide level2" data-visibility="uncounted">
+<h2>Experimental Framing Vignettes</h2>
+<div class="columns">
+<div class="column" style="width:50%;">
+<p><strong>Skill-Inequality Frame</strong></p>
+<blockquote>
+<p>A recent survey found that the threshold for using AI tools is dividing people. Peers who can use AI skillfully (who know prompting techniques, can choose suitable tools, and can judge the quality of AI output) gain a clear advantage when applying for jobs and further education, while those who cannot use AI, or who use only its simplest functions, are quickly being left behind by their peers. Whether one can use AI is becoming a new “basic skill.”</p>
+</blockquote>
+</div><div class="column" style="width:50%;">
+<p><strong>Economic-Inequality Frame</strong></p>
+<blockquote>
+<p>A recent survey found that the use of AI tools is widening class gaps. Premium versions of the most advanced AI models (such as GPT-5 Pro and Claude Opus) require a subscription fee of several hundred yuan a month and stable access to the Internet. Students from better-off families can use higher-quality AI services and obtain more accurate information and deeper analysis, while students from ordinary families can use only free or basic domestic versions, with limited capabilities.</p>
+</blockquote>
+</div></div>
+<aside class="notes">
+<p>All respondents read the survey in Chinese; English translations are shown here for reference. The control group saw only “Please continue to the next page.” Both treatment texts open identically, cite the same unnamed survey, and have comparable lengths (~130 and ~160 Chinese characters).</p>
+<style type="text/css">
+        span.MJX_Assistive_MathML {
+          position:absolute!important;
+          clip: rect(1px, 1px, 1px, 1px);
+          padding: 1px 0 0 0!important;
+          border: 0!important;
+          height: 1px!important;
+          width: 1px!important;
+          overflow: hidden!important;
+          display:block!important;
+      }</style></aside>
+</section>
+<section id="sample-ai-usage" class="slide level2" data-visibility="uncounted">
+<h2>Sample AI Usage</h2>
+<div class="quarto-figure quarto-figure-center">
+<figure>
+<p><a href="https://drhuyue.site:10002/sammo3182/figure/inequality_ai_ai_usage.png" class="lightbox" data-gallery="quarto-lightbox-gallery-8"><img data-src="https://drhuyue.site:10002/sammo3182/figure/inequality_ai_ai_usage.png" class="quarto-figure quarto-figure-center" height="460"></a></p>
+</figure>
+</div>
+<ul>
+<li>Weekly or more frequent use: <span class="red">80%</span> of respondents</li>
+<li>Daily duration ≤ 1 hour: <span class="red">72%</span> (routine student tool)</li>
+</ul>
+<aside class="notes">
+<p>AI has become a routine part of Chinese college student life, ensuring high ecological salience for the experimental frames. Group differences across university tiers and regions are statistically significant due to sample size but substantively trivial; gender and field of study show no overall differences.</p>
+<style type="text/css">
+        span.MJX_Assistive_MathML {
+          position:absolute!important;
+          clip: rect(1px, 1px, 1px, 1px);
+          padding: 1px 0 0 0!important;
+          border: 0!important;
+          height: 1px!important;
+          width: 1px!important;
+          overflow: hidden!important;
+          display:block!important;
+      }</style></aside>
+</section>
+<section id="emotional-responses-across-traditionality" class="slide level2" data-visibility="uncounted">
+<h2>Emotional Responses Across Traditionality</h2>
+<div class="quarto-figure quarto-figure-center">
+<figure>
+<p><a href="https://drhuyue.site:10002/sammo3182/figure/inequality_ai_ai_traditionality_emo.png" class="lightbox" data-gallery="quarto-lightbox-gallery-9"><img data-src="https://drhuyue.site:10002/sammo3182/figure/inequality_ai_ai_traditionality_emo.png" class="quarto-figure quarto-figure-center" height="470"></a></p>
+</figure>
+</div>
+<ul>
+<li>Anger, fear, envy, sadness, surprise: <span class="grayLight">no moderation</span></li>
+<li>Joy: drops <span class="red">more steeply</span> at higher traditionality</li>
+</ul>
+<aside class="notes">
+<p>This check rules out the simpler explanation that high-traditionality students gained political confidence merely because they felt less emotional distress. Both ends of the traditionality scale experienced comparable negative emotions; divergence emerged in state attribution afterward.</p>
+<style type="text/css">
+        span.MJX_Assistive_MathML {
+          position:absolute!important;
+          clip: rect(1px, 1px, 1px, 1px);
+          padding: 1px 0 0 0!important;
+          border: 0!important;
+          height: 1px!important;
+          width: 1px!important;
+          overflow: hidden!important;
+          display:block!important;
+      }</style></aside>
+</section>
+<section id="skill-inequality-frame-moderation" class="slide level2" data-visibility="uncounted">
+<h2>Skill-Inequality Frame Moderation</h2>
+<div class="quarto-figure quarto-figure-center">
+<figure>
+<p><a href="https://drhuyue.site:10002/sammo3182/figure/inequality_ai_ai_skill_moderation.png" class="lightbox" data-gallery="quarto-lightbox-gallery-10"><img data-src="https://drhuyue.site:10002/sammo3182/figure/inequality_ai_ai_skill_moderation.png" class="quarto-figure quarto-figure-center" height="470"></a></p>
+</figure>
+</div>
+<ul>
+<li>Traditionality × Skill frame: <span class="grayLight">null across all three outcomes</span></li>
+<li>Confirms polarization is specific to <span class="red">unearned economic inequality</span></li>
+</ul>
+<aside class="notes">
+<p>Running the exact same simultaneous moderation model for the skill-inequality arm yields null interactions for both traditionality and family income across all three political support outcomes: Policy confidence [-0.595, 0.374], Strategy support [-0.303, 0.587], System confidence [-0.673, 0.294]. This aligns with relative deprivation theory: earned skill gaps do not trigger state-attribution polarization.</p>
+<style type="text/css">
+        span.MJX_Assistive_MathML {
+          position:absolute!important;
+          clip: rect(1px, 1px, 1px, 1px);
+          padding: 1px 0 0 0!important;
+          border: 0!important;
+          height: 1px!important;
+          width: 1px!important;
+          overflow: hidden!important;
+          display:block!important;
+      }</style></aside>
+
+</section></section>
+    </div>
+  <div class="quarto-auto-generated-content" style="display: none;">
+<div class="footer footer-default">
+
+</div>
+</div></div>
+
+  <script>window.backupDefine = window.define; window.define = undefined;</script>
+  <script src="inequality_ai_files/libs/revealjs/dist/reveal.js"></script>
+  <!-- reveal.js plugins -->
+  <script src="inequality_ai_files/libs/revealjs/plugin/quarto-line-highlight/line-highlight.js"></script>
+  <script src="inequality_ai_files/libs/revealjs/plugin/pdf-export/pdfexport.js"></script>
+  <script src="inequality_ai_files/libs/revealjs/plugin/reveal-menu/menu.js"></script>
+  <script src="inequality_ai_files/libs/revealjs/plugin/reveal-menu/quarto-menu.js"></script>
+  <script src="inequality_ai_files/libs/revealjs/plugin/quarto-support/support.js"></script>
+  
+
+  <script src="inequality_ai_files/libs/revealjs/plugin/notes/notes.js"></script>
+  <script src="inequality_ai_files/libs/revealjs/plugin/search/search.js"></script>
+  <script src="inequality_ai_files/libs/revealjs/plugin/zoom/zoom.js"></script>
+  <script src="inequality_ai_files/libs/revealjs/plugin/math/math.js"></script>
+  <script>window.define = window.backupDefine; window.backupDefine = undefined;</script>
+
+  <script>
+
+      // Full list of configuration options available at:
+      // https://revealjs.com/config/
+      Reveal.initialize({
+'controlsAuto': true,
+'previewLinksAuto': false,
+'pdfSeparateFragments': false,
+'autoAnimateEasing': "ease",
+'autoAnimateDuration': 1,
+'autoAnimateUnmatched': true,
+'jumpToSlide': true,
+'menu': {"side":"left","useTextContentForMissingTitles":true,"markers":false,"loadIcons":false,"custom":[{"title":"Tools","icon":"<i class=\"fas fa-gear\"></i>","content":"<ul class=\"slide-menu-items\">\n<li class=\"slide-tool-item active\" data-item=\"0\"><a href=\"#\" onclick=\"RevealMenuToolHandlers.fullscreen(event)\"><kbd>f</kbd> Fullscreen</a></li>\n<li class=\"slide-tool-item\" data-item=\"1\"><a href=\"#\" onclick=\"RevealMenuToolHandlers.speakerMode(event)\"><kbd>s</kbd> Speaker View</a></li>\n<li class=\"slide-tool-item\" data-item=\"2\"><a href=\"#\" onclick=\"RevealMenuToolHandlers.overview(event)\"><kbd>o</kbd> Slide Overview</a></li>\n<li class=\"slide-tool-item\" data-item=\"3\"><a href=\"#\" onclick=\"RevealMenuToolHandlers.togglePdfExport(event)\"><kbd>e</kbd> PDF Export Mode</a></li>\n<li class=\"slide-tool-item\" data-item=\"4\"><a href=\"#\" onclick=\"RevealMenuToolHandlers.toggleScrollView(event)\"><kbd>r</kbd> Scroll View Mode</a></li>\n<li class=\"slide-tool-item\" data-item=\"5\"><a href=\"#\" onclick=\"RevealMenuToolHandlers.keyboardHelp(event)\"><kbd>?</kbd> Keyboard Help</a></li>\n</ul>"}],"openButton":true},
+'smaller': false,
+ 
+        // Display controls in the bottom right corner
+        controls: false,
+
+        // Help the user learn the controls by providing hints, for example by
+        // bouncing the down arrow when they first encounter a vertical slide
+        controlsTutorial: false,
+
+        // Determines where controls appear, "edges" or "bottom-right"
+        controlsLayout: 'edges',
+
+        // Visibility rule for backwards navigation arrows; "faded", "hidden"
+        // or "visible"
+        controlsBackArrows: 'faded',
+
+        // Display a presentation progress bar
+        progress: true,
+
+        // Display the page number of the current slide
+        slideNumber: 'c/t',
+
+        // 'all', 'print', or 'speaker'
+        showSlideNumber: 'all',
+
+        // Add the current slide number to the URL hash so that reloading the
+        // page/copying the URL will return you to the same slide
+        hash: true,
+
+        // Start with 1 for the hash rather than 0
+        hashOneBasedIndex: false,
+
+        // Flags if we should monitor the hash and change slides accordingly
+        respondToHashChanges: true,
+
+        // Push each slide change to the browser history
+        history: true,
+
+        // Enable keyboard shortcuts for navigation
+        keyboard: true,
+
+        // Enable the slide overview mode
+        overview: true,
+
+        // Disables the default reveal.js slide layout (scaling and centering)
+        // so that you can use custom CSS layout
+        disableLayout: false,
+
+        // Vertical centering of slides
+        center: false,
+
+        // Enables touch navigation on devices with touch input
+        touch: true,
+
+        // Loop the presentation
+        loop: false,
+
+        // Change the presentation direction to be RTL
+        rtl: false,
+
+        // see https://revealjs.com/vertical-slides/#navigation-mode
+        navigationMode: 'linear',
+
+        // Randomizes the order of slides each time the presentation loads
+        shuffle: false,
+
+        // Turns fragments on and off globally
+        fragments: true,
+
+        // Flags whether to include the current fragment in the URL,
+        // so that reloading brings you to the same fragment position
+        fragmentInURL: false,
+
+        // Flags if the presentation is running in an embedded mode,
+        // i.e. contained within a limited portion of the screen
+        embedded: false,
+
+        // Flags if we should show a help overlay when the questionmark
+        // key is pressed
+        help: true,
+
+        // Flags if it should be possible to pause the presentation (blackout)
+        pause: true,
+
+        // Flags if speaker notes should be visible to all viewers
+        showNotes: false,
+
+        // Global override for autoplaying embedded media (null/true/false)
+        autoPlayMedia: null,
+
+        // Global override for preloading lazy-loaded iframes (null/true/false)
+        preloadIframes: null,
+
+        // Number of milliseconds between automatically proceeding to the
+        // next slide, disabled when set to 0, this value can be overwritten
+        // by using a data-autoslide attribute on your slides
+        autoSlide: 0,
+
+        // Stop auto-sliding after user input
+        autoSlideStoppable: true,
+
+        // Use this method for navigation when auto-sliding
+        autoSlideMethod: null,
+
+        // Specify the average time in seconds that you think you will spend
+        // presenting each slide. This is used to show a pacing timer in the
+        // speaker view
+        defaultTiming: null,
+
+        // Enable slide navigation via mouse wheel
+        mouseWheel: false,
+
+        // The display mode that will be used to show slides
+        display: 'block',
+
+        // Hide cursor if inactive
+        hideInactiveCursor: true,
+
+        // Time before the cursor is hidden (in ms)
+        hideCursorTime: 5000,
+
+        // Opens links in an iframe preview overlay
+        previewLinks: true,
+
+        // Transition style (none/fade/slide/convex/concave/zoom)
+        transition: 'none',
+
+        // Transition speed (default/fast/slow)
+        transitionSpeed: 'default',
+
+        // Transition style for full page slide backgrounds
+        // (none/fade/slide/convex/concave/zoom)
+        backgroundTransition: 'none',
+
+        // Number of slides away from the current that are visible
+        viewDistance: 3,
+
+        // Number of slides away from the current that are visible on mobile
+        // devices. It is advisable to set this to a lower number than
+        // viewDistance in order to save resources.
+        mobileViewDistance: 2,
+
+        // The "normal" size of the presentation, aspect ratio will be preserved
+        // when the presentation is scaled to fit different resolutions. Can be
+        // specified using percentage units.
+        width: 1050,
+
+        height: 700,
+
+        // Factor of the display size that should remain empty around the content
+        margin: 0.1,
+
+        math: {
+          mathjax: 'https://cdn.jsdelivr.net/npm/mathjax@2.7.9/MathJax.js',
+          config: 'TeX-AMS_HTML-full',
+          tex2jax: {
+            inlineMath: [['\\(','\\)']],
+            displayMath: [['\\[','\\]']],
+            balanceBraces: true,
+            processEscapes: false,
+            processRefs: true,
+            processEnvironments: true,
+            preview: 'TeX',
+            skipTags: ['script','noscript','style','textarea','pre','code'],
+            ignoreClass: 'tex2jax_ignore',
+            processClass: 'tex2jax_process'
+          },
+        },
+
+        // reveal.js plugins
+        plugins: [QuartoLineHighlight, PdfExport, RevealMenu, QuartoSupport,
+
+          RevealMath,
+          RevealNotes,
+          RevealSearch,
+          RevealZoom
+        ]
+      });
+    </script>
+    
+
+    <script>
+
+      // htmlwidgets need to know to resize themselves when slides are shown/hidden.
+
+      // Fire the "slideenter" event (handled by htmlwidgets.js) when the current
+
+      // slide changes (different for each slide format).
+
+      (function () {
+
+        // dispatch for htmlwidgets
+
+        function fireSlideEnter() {
+
+          const event = window.document.createEvent("Event");
+
+          event.initEvent("slideenter", true, true);
+
+          window.document.dispatchEvent(event);
+
+        }
+
+    
+
+        function fireSlideChanged(previousSlide, currentSlide) {
+
+          fireSlideEnter();
+
+    
+
+          // dispatch for shiny
+
+          if (window.jQuery) {
+
+            if (previousSlide) {
+
+              window.jQuery(previousSlide).trigger("hidden");
+
+            }
+
+            if (currentSlide) {
+
+              window.jQuery(currentSlide).trigger("shown");
+
+            }
+
+          }
+
+        }
+
+    
+
+        // hookup for slidy
+
+        if (window.w3c_slidy) {
+
+          window.w3c_slidy.add_observer(function (slide_num) {
+
+            // slide_num starts at position 1
+
+            fireSlideChanged(null, w3c_slidy.slides[slide_num - 1]);
+
+          });
+
+        }
+
+    
+
+      })();
+
+    </script>
+
+    
+
+    <script id="quarto-html-after-body" type="application/javascript">
+      window.document.addEventListener("DOMContentLoaded", function (event) {
+        const tabsets =  window.document.querySelectorAll(".panel-tabset-tabby")
+        tabsets.forEach(function(tabset) {
+          const tabby = new Tabby('#' + tabset.id);
+        });
+        const isCodeAnnotation = (el) => {
+          for (const clz of el.classList) {
+            if (clz.startsWith('code-annotation-')) {                     
+              return true;
+            }
+          }
+          return false;
+        }
+        const onCopySuccess = function(e) {
+          // button target
+          const button = e.trigger;
+          // don't keep focus
+          button.blur();
+          // flash "checked"
+          button.classList.add('code-copy-button-checked');
+          var currentTitle = button.getAttribute("title");
+          button.setAttribute("title", "Copied!");
+          let tooltip;
+          if (window.bootstrap) {
+            button.setAttribute("data-bs-toggle", "tooltip");
+            button.setAttribute("data-bs-placement", "left");
+            button.setAttribute("data-bs-title", "Copied!");
+            tooltip = new bootstrap.Tooltip(button, 
+              { trigger: "manual", 
+                customClass: "code-copy-button-tooltip",
+                offset: [0, -8]});
+            tooltip.show();    
+          }
+          setTimeout(function() {
+            if (tooltip) {
+              tooltip.hide();
+              button.removeAttribute("data-bs-title");
+              button.removeAttribute("data-bs-toggle");
+              button.removeAttribute("data-bs-placement");
+            }
+            button.setAttribute("title", currentTitle);
+            button.classList.remove('code-copy-button-checked');
+          }, 1000);
+          // clear code selection
+          e.clearSelection();
+        }
+        const getTextToCopy = function(trigger) {
+          const outerScaffold = trigger.parentElement.cloneNode(true);
+          const codeEl = outerScaffold.querySelector('code');
+          for (const childEl of codeEl.children) {
+            if (isCodeAnnotation(childEl)) {
+              childEl.remove();
+            }
+          }
+          return codeEl.innerText;
+        }
+        const clipboard = new window.ClipboardJS('.code-copy-button:not([data-in-quarto-modal])', {
+          text: getTextToCopy
+        });
+        clipboard.on('success', onCopySuccess);
+        if (window.document.getElementById('quarto-embedded-source-code-modal')) {
+          const clipboardModal = new window.ClipboardJS('.code-copy-button[data-in-quarto-modal]', {
+            text: getTextToCopy,
+            container: window.document.getElementById('quarto-embedded-source-code-modal')
+          });
+          clipboardModal.on('success', onCopySuccess);
+        }
+          var localhostRegex = new RegExp(/^(?:http|https):\/\/localhost\:?[0-9]*\//);
+          var mailtoRegex = new RegExp(/^mailto:/);
+            var filterRegex = new RegExp('/' + window.location.host + '/');
+          var isInternal = (href) => {
+              return filterRegex.test(href) || localhostRegex.test(href) || mailtoRegex.test(href);
+          }
+          // Inspect non-navigation links and adorn them if external
+         var links = window.document.querySelectorAll('a[href]:not(.nav-link):not(.navbar-brand):not(.toc-action):not(.sidebar-link):not(.sidebar-item-toggle):not(.pagination-link):not(.no-external):not([aria-hidden]):not(.dropdown-item):not(.quarto-navigation-tool):not(.about-link)');
+          for (var i=0; i<links.length; i++) {
+            const link = links[i];
+            if (!isInternal(link.href)) {
+              // undo the damage that might have been done by quarto-nav.js in the case of
+              // links that we want to consider external
+              if (link.dataset.originalHref !== undefined) {
+                link.href = link.dataset.originalHref;
+              }
+                // target, if specified
+                link.setAttribute("target", "_blank");
+                if (link.getAttribute("rel") === null) {
+                  link.setAttribute("rel", "noopener");
+                }
+            }
+          }
+        function tippyHover(el, contentFn, onTriggerFn, onUntriggerFn) {
+          const config = {
+            allowHTML: true,
+            maxWidth: 500,
+            delay: 100,
+            arrow: false,
+            appendTo: function(el) {
+                return el.closest('section.slide') || el.parentElement;
+            },
+            interactive: true,
+            interactiveBorder: 10,
+            theme: 'light-border',
+            placement: 'bottom-start',
+          };
+          if (contentFn) {
+            config.content = contentFn;
+          }
+          if (onTriggerFn) {
+            config.onTrigger = onTriggerFn;
+          }
+          if (onUntriggerFn) {
+            config.onUntrigger = onUntriggerFn;
+          }
+            config['offset'] = [0,0];
+            config['maxWidth'] = 700;
+          window.tippy(el, config); 
+        }
+        const noterefs = window.document.querySelectorAll('a[role="doc-noteref"]');
+        for (var i=0; i<noterefs.length; i++) {
+          const ref = noterefs[i];
+          tippyHover(ref, function() {
+            // use id or data attribute instead here
+            let href = ref.getAttribute('data-footnote-href') || ref.getAttribute('href');
+            try { href = new URL(href).hash; } catch {}
+            const id = href.replace(/^#\/?/, "");
+            const note = window.document.getElementById(id);
+            if (note) {
+              return note.innerHTML;
+            } else {
+              return "";
+            }
+          });
+        }
+        const findCites = (el) => {
+          const parentEl = el.parentElement;
+          if (parentEl) {
+            const cites = parentEl.dataset.cites;
+            if (cites) {
+              return {
+                el,
+                cites: cites.split(' ')
+              };
+            } else {
+              return findCites(el.parentElement)
+            }
+          } else {
+            return undefined;
+          }
+        };
+        var bibliorefs = window.document.querySelectorAll('a[role="doc-biblioref"]');
+        for (var i=0; i<bibliorefs.length; i++) {
+          const ref = bibliorefs[i];
+          const citeInfo = findCites(ref);
+          if (citeInfo) {
+            tippyHover(citeInfo.el, function() {
+              var popup = window.document.createElement('div');
+              citeInfo.cites.forEach(function(cite) {
+                var citeDiv = window.document.createElement('div');
+                citeDiv.classList.add('hanging-indent');
+                citeDiv.classList.add('csl-entry');
+                var biblioDiv = window.document.getElementById('ref-' + cite);
+                if (biblioDiv) {
+                  citeDiv.innerHTML = biblioDiv.innerHTML;
+                }
+                popup.appendChild(citeDiv);
+              });
+              return popup.innerHTML;
+            });
+          }
+        }
+      });
+      </script>
+    <script>var lightboxQuarto = GLightbox({"closeEffect":"fade","descPosition":"bottom","loop":false,"openEffect":"fade","selector":".lightbox"});
+    (function() {
+      let previousOnload = window.onload;
+      window.onload = () => {
+        if (previousOnload) {
+          previousOnload();
+        }
+        lightboxQuarto.on('slide_before_load', (data) => {
+          const { slideIndex, slideNode, slideConfig, player, trigger } = data;
+          const href = trigger.getAttribute('href');
+          if (href !== null) {
+            const imgEl = window.document.querySelector(`a[href="${href}"] img`);
+            if (imgEl !== null) {
+              const srcAttr = imgEl.getAttribute("src");
+              if (srcAttr && srcAttr.startsWith("data:")) {
+                slideConfig.href = srcAttr;
+              }
+            }
+          } 
+        });
+      
+        lightboxQuarto.on('slide_after_load', (data) => {
+          const { slideIndex, slideNode, slideConfig, player, trigger } = data;
+          if (window.Quarto?.typesetMath) {
+            window.Quarto.typesetMath(slideNode);
+          }
+        });
+      
+      };
+      
+    })();
+              </script>
+    
+
+</body></html>

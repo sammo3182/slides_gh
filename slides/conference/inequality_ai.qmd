@@ -1,0 +1,774 @@
+---
+title: |
+  | Microfoundation of Redistribuion：
+  | An AI Story
+subtitle: "“中韩民众公正观及政策支持比较研究”跨学科研讨会"
+date: "2026-12-18"
+date-format: "iso"
+lang: en
+
+author:
+  - Qi Ling
+  - Xinyi Ye
+  - Yue Hu
+institute:
+  - Beijing Jiaotong University
+  - Tsinghua University
+  - Tsinghua University
+
+bibliography: p_inequality_ai.bib
+
+knitr:
+    opts_chunk:
+      echo: false
+
+format:
+  revealjs:
+    css: https://www.drhuyue.site/slides_gh/css/style_basic.css
+    theme: goldenBlack.scss
+    slide-number: true
+    filters: [appExclusion.lua]
+    incremental: false
+    preview-links: true
+    link-external-newwindow: true
+    chalkboard: false
+    show-slide-number: all
+    title-slide-attributes:
+      data-background-image: https://drhuyue.site:10002/sammo3182/figure/logo_THPS.png
+      data-background-size: 250px
+      data-background-position: top 10% right 5%
+    default-image-extension: png
+lightbox:
+  match: auto
+  effect: fade
+
+editor:
+    chunk_output_type: console
+---
+
+```{r}
+#| include: false
+#| label: setup
+library(pacman)
+
+p_load(
+  "icons",
+  "tidyverse",
+  "httr2",
+  "rvest",
+  "tinytable"
+)
+
+set.seed(313)
+```
+
+## Objective: AI Influence Before Using
+
+:::: {.columns}
+
+::: {.column width="52%"}
+
+```{r}
+#| label: aiPrice
+#| message: false
+#| warning: false
+
+# Live USD -> CNY exchange rate (primary -> secondary -> cached fallback)
+rate_usdCny <- c(
+  "https://open.er-api.com/v6/latest/USD",
+  "https://api.frankfurter.dev/v1/latest?base=USD&symbols=CNY"
+) |>
+  reduce(
+    function(acc, url) {
+      val <- tryCatch(
+        request(url) |>
+          req_timeout(6) |>
+          req_perform() |>
+          resp_body_json() |>
+          pluck("rates", "CNY", .default = NA_real_),
+        error = \(e) NA_real_
+      )
+      if (is.numeric(val) && length(val) == 1L && is.finite(val) && val > 0) {
+        done(val)
+      } else {
+        acc
+      }
+    },
+    .init = NA_real_
+  )
+
+flag_liveFx <- !is.na(rate_usdCny)
+rate_usdCny <- if_else(flag_liveFx, rate_usdCny, 6.71)
+
+# Provider specs, verified Dec 2026 baselines, and live HTML parsers
+df_aiSpec <- tibble(
+  provider = c("OpenAI", "Claude", "Gemini", "Kimi", "Qwen"),
+  flagship = c(
+    "GPT-6.3 Astra",
+    "Opus 5.5",
+    "Gemini 4 Carbon",
+    "Kimi K3.1 Pro",
+    "Qwen4-Max"
+  ),
+  currency = c("USD", "USD", "USD", "CNY", "CNY"),
+  price_base = c(500, 200, 199.99, 1399, 312),
+  url = c(
+    "https://help.openai.com/en/articles/9793128-about-chatgpt-pro-tiers",
+    "https://claude.com/pricing",
+    NA_character_, # JS-hydrated price card; convert USD baseline via live FX
+    "https://www.kimi.com/en/help/membership/membership-pricing",
+    "https://help.aliyun.com/zh/model-studio/token-plan-personal-overview"
+  ),
+  parser = list(
+    # OpenAI: highest Pro tier monthly USD price
+    \(doc) {
+      doc |>
+        html_table() |>
+        pluck(1) |>
+        pull(2) |>
+        parse_number() |>
+        max(na.rm = TRUE)
+    },
+    # Claude: Ultra plan monthly USD price
+    \(doc) {
+      doc |>
+        html_text2() |>
+        str_squish() |>
+        str_match(
+          "(?i)\\bUltra\\b.{0,80}?\\$([0-9,]+(?:\\.[0-9]+)?)\\s*Per\\s*month"
+        ) |>
+        (\(m) parse_number(m[1, 2]))()
+    },
+    # Gemini: no static HTML price slot
+    \(doc) NA_real_,
+    # Kimi: Ultra row monthly billing in RMB
+    \(doc) {
+      doc |>
+        html_table() |>
+        pluck(1) |>
+        filter(str_detect(Plan, "(?i)Ultra")) |>
+        pull(2) |>
+        first() |>
+        parse_number()
+    },
+    # Qwen: Personal Token Plan Pro monthly catalog price in RMB
+    \(doc) {
+      doc |>
+        html_table() |>
+        pluck(1) |>
+        as_tibble(.name_repair = "unique_quiet") |>
+        filter(if_any(1, \(x) str_detect(x, "定价"))) |>
+        select(matches("(?i)Pro")) |>
+        pull(1) |>
+        first() |>
+        str_extract("[0-9,]+(?:\\.[0-9]+)?") |>
+        parse_number()
+    }
+  )
+)
+
+# Fetch live pricing pages concurrently with safe fallback to verified baselines
+idx_fetch <- which(!is.na(df_aiSpec$url))
+reqs_price <- map(
+  df_aiSpec$url[idx_fetch],
+  \(u) {
+    request(u) |>
+      req_headers(
+        "User-Agent" = "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36"
+      ) |>
+      req_timeout(8)
+  }
+)
+resps_price <- req_perform_parallel(
+  reqs_price,
+  on_error = "continue",
+  progress = FALSE
+)
+
+vec_scraped <- rep(NA_real_, nrow(df_aiSpec))
+vec_scraped[idx_fetch] <- map2_dbl(
+  resps_price,
+  df_aiSpec$parser[idx_fetch],
+  function(resp, fn) {
+    if (inherits(resp, "error") || resp_is_error(resp)) {
+      return(NA_real_)
+    }
+    tryCatch(
+      {
+        val <- resp |> resp_body_string() |> read_html() |> fn()
+        if (is.numeric(val) && length(val) == 1L && is.finite(val) && val > 0) {
+          val
+        } else {
+          NA_real_
+        }
+      },
+      error = \(e) NA_real_
+    )
+  }
+)
+
+df_aiPrice <- df_aiSpec |>
+  mutate(
+    price_scraped = vec_scraped,
+    price_orig = coalesce(price_scraped, price_base),
+    price_rmb = if_else(
+      currency == "USD",
+      price_orig * rate_usdCny,
+      price_orig
+    ),
+    price_label = if_else(
+      currency == "USD",
+      sprintf(
+        "¥%s ($%s)",
+        formatC(round(price_rmb), format = "d", big.mark = ","),
+        if_else(
+          price_orig %% 1 == 0,
+          sprintf("%.0f", price_orig),
+          sprintf("%.2f", price_orig)
+        )
+      ),
+      sprintf("¥%s", formatC(round(price_rmb), format = "d", big.mark = ","))
+    )
+  ) |>
+  arrange(desc(price_rmb))
+
+note_fx <- sprintf(
+  "Auto-updated %s (1 USD = %.2f RMB%s); top personal tier.",
+  format(Sys.Date(), "%Y-%m-%d"),
+  rate_usdCny,
+  if_else(flag_liveFx, "", ", cached FX")
+)
+
+tab_aiPrice <- df_aiPrice |>
+  select(
+    Provider = provider,
+    Flagship = flagship,
+    `Price/mo` = price_label
+  ) |>
+  tt() |>
+  style_tt(
+    i = 0,
+    bold = TRUE,
+    line = "b",
+    line_color = "#8b743d",
+    line_width = 0.15
+  ) |>
+  style_tt(i = 0:nrow(df_aiPrice), fontsize = 0.64) |>
+  style_tt(j = 1:2, align = "l") |>
+  style_tt(j = 3, align = "r")
+
+tab_aiPrice
+```
+
+:::
+
+::: {.column .fragment width="48%"}
+
+![](https://drhuyue.site:10002/sammo3182/figure/inequality_ai_ai_skills_tree.jpg){fig-align="center" height=380}
+
+:::
+
+::::
+
+- [Emotions]{.red}: which discrete feelings does AI inequality arouse?
+- [Political support]{.red}: does awareness shake policy and regime confidence?
+- [Money vs. mastery]{.red}: do economic and skill divides diverge?
+
+::: {.notes}
+
+`r note_fx`
+
+AI begins to shape people's experience before they ever use it. On the left, top personal subscriptions to frontier models (auto-updated at render time via official pricing pages and live USD-to-RMB exchange rates) now run from several hundred to over three thousand yuan per month (even entry paid tiers sit around $20/month, and Qwen's consumer App Flagship is 128 RMB/month), putting frontier capability far out of reach for ordinary students. On the right, the practical skills needed to use AI effectively are shifting rapidly from legacy prompt engineering up through RAG/MCP, agentic workflows, context and harness engineering, to recursive self-improvement (RSI).
+
+Where governments promote AI as a declared national strategy (as China has since 2017), unequal access and skill carry stakes beyond personal productivity: they shape emotional readiness to collaborate with AI and citizens' faith in the state.
+
+:::
+
+## From AI Contact to AI Inequality
+
+- AI inequality: uneven [material access]{.red} and [usage skill]{.red} [@VanDeursenVanDijk2019; @Hargittai2002]
+- Unequal technological gains sharpen conflict and populism [@Juma2016; @Frey2019; @AcemogluRestrepo2019]
+
+::: {.callout-important .fragment}
+
+## Two Disconnected Literatures
+
+:::: {.columns}
+
+::: {.column width="50%"}
+
+- **AI Psychology** [@BastaniEtAl2025; @YamEtAl2023; @TangEtAl2023]
+    - Focuses on direct human-AI interaction
+    - Learning illusions, job insecurity, loneliness
+    - *Premise: effects only after use*
+
+:::
+
+::: {.column width="50%"}
+
+- **Inequality & Politics** [@SmithEtAl2012; @JinEtAl2024; @BorweinEtAl2026]
+    - Inequality stirs emotions & lowers trust
+    - Focuses on income gaps or job loss
+    - Tracks policy demand, not regime legitimacy
+
+:::
+
+::::
+
+:::
+
+::: {.callout-warning .fragment}
+
+## Unresolved Empirical Gaps
+
+1. AI contact &rarr; pre-use distributional awareness [ignored]{.red}
+2. Policy demands &rarr; specific & diffuse state support [untested]{.red}
+3. Undifferentiated threat &rarr; economic vs. skill gaps [unseparated]{.red}
+
+:::
+
+::: {.notes}
+
+Psychological research on generative AI has grown rapidly around direct use: overestimating learning, workplace replacement anxiety, social penalties, and chatbot loneliness. Meanwhile, digital inequality research documents material access and skill gaps, and political inequality research shows distributive unfairness shapes emotions and attitudes toward government.
+
+Yet three gaps remain: (1) we rarely study how awareness of AI inequality affects people before direct use; (2) pioneering AI-inequality work (e.g., Borwein et al. 2026) focuses on workplace adoption and policy demands rather than specific and diffuse political support; and (3) economic and skill dimensions of AI inequality have not been separated experimentally.
+
+:::
+
+## Theoretical Framework
+
+:::: {.columns}
+
+::: {.column width="50%"}
+
+**Money** (economic inequality)
+
+- Family wealth buys premium subscriptions
+- Appraised as [unearned]{.red} [@SmithHuo2014; @McCall2013]
+- Primary emotion: [anger]{.red} [@Lazarus1993]
+- External blame &rarr; state accountability [@Easton1975]
+
+:::
+
+::: {.column width="50%"}
+
+**Mastery** (skill inequality)
+
+- Prompting & tool choice learned via practice
+- Appraised as [earned]{.red} [@ShariffWiwadAknin2016; @LiHu2021]
+- Primary emotions: [fear & envy]{.red} [@SmithEllsworth1985; @SmithKim2007]
+- Peer competition &rarr; coping
+
+:::
+
+::::
+
+::: {.callout-note .fragment}
+
+## Connection
+
+- [Framing]{.red} [@Entman1993]: salient source governs perceived deservingness & emotional force
+- [Political support]{.red} [@Easton1975]: specific policy performance &rarr; diffuse regime goodwill
+
+:::
+
+::: {.notes}
+
+We combine appraisal theory of emotion, relative deprivation theory, framing theory, and Easton's typology of political support.
+
+Under appraisal theory, events threatening personal or group goals trigger negative emotions; specific emotions depend on blame and coping appraisals. Under relative deprivation theory, perceived deservingness (unearned vs. earned) drives resentment more than gap size alone.
+
+Economic AI inequality appears unearned (bought with family money) and invites external blame directed at a state promoting AI without securing affordable access, fitting anger and stronger erosion of specific and diffuse support. Skill AI inequality appears learnable and earned, presenting uncertain future competition with similar peers, fitting fear and benign envy with weaker blame on the state.
+
+<!-- [Suggest] A two-branch conceptual flowchart contrasting Money (Unearned advantage -> External blame -> Anger & Lower Support) vs. Mastery (Earned advantage -> Peer threat & uncertainty -> Fear/Envy & Weaker State Blame) -->
+
+:::
+
+## Hypotheses
+
+:::: {.columns}
+
+::: {.column width="50%"}
+
+**Overall Exposure**
+
+- H<sub>1</sub>: AI inequality &rarr; negative emotions [&uarr;]{.blue}
+- H<sub>2a</sub>: AI inequality &rarr; specific AI policy support [&darr;]{.red}
+- H<sub>2b</sub>: AI inequality &rarr; diffuse system confidence [&darr;]{.red}
+
+:::
+
+::: {.column width="50%"}
+
+**Money vs. Mastery**
+
+- H<sub>3a</sub>: Economic frame &rarr; anger [&uarr;]{.blue}
+- H<sub>3b</sub>: Skill frame &rarr; fear & envy [&uarr;]{.blue}
+- H<sub>3c</sub>: Economic [&gt;]{.red} Skill on emotions & support
+
+:::
+
+::::
+
+::: {.notes}
+
+All six hypotheses were preregistered on OSF prior to data analysis.
+
+H1 tests whether AI inequality awareness raises negative emotions (anger, fear, envy, sadness), with joy serving as a robustness check. H2a tests specific support (confidence in national AI policy; support for the national AI strategy) and H2b tests diffuse support (confidence in the political system), expecting diffuse support to move less than specific support.
+
+H3a and H3b map distinct discrete emotions to each frame. H3c requires a statistically significant direct contrast between the economic-inequality and skill-inequality arms, not merely a significant-versus-null pattern against control.
+
+:::
+
+## Research Design
+
+Treatment: Skill-inequality frame vs. Economic-inequality frame vs. Control
+
+:::: {.columns}
+
+::: {.column .fragment width="50%"}
+
+**Survey Experiment**
+
+- CVS-College 2026: [N = 2,000]{.red} (31 provinces)
+- High ecological salience: [80%]{.red} weekly AI users
+- 3 randomized arms: Control, Skill, Economic
+
+:::
+
+::: {.column .fragment width="50%"}
+
+**Outcomes & Estimation**
+
+- Emotions (1 to 5): anger, fear, envy, sadness, joy
+- Specific support: AI policy confidence, AI strategy support
+- Diffuse support: confidence in political system
+
+:::
+
+::::
+
+::: {.notes}
+
+The experiment was embedded in the May 2026 wave of the China Value Survey (CVS-College 2026), quota-sampled across all 31 mainland provinces and gender proportional to Ministry of Education full-time enrollment records, with an attention check (N = 2,000 valid respondents).
+
+China offers strong ecological validity because the central government has explicitly led AI strategy since 2017 (Roberts et al. 2021). College students share a common understanding of the policy object, routinely use AI (80% at least weekly; 72% up to 1 hour/day), and vary widely in family income and AI skill.
+
+Models estimate average treatment effects via OLS with HC2 robust standard errors (Lin 2013), adjusting for personal demographics, family background, educational status, AI usage/literacy, and province fixed effects. Robustness checks with AIPW, prognostic scores, and causal forests yield identical patterns.
+
+:::
+
+## Finding: Money Stirs Stronger Emotions
+
+::::{.overlay-container}
+
+::: {.overlay-image}
+
+![](https://drhuyue.site:10002/sammo3182/figure/inequality_ai_ai_result_emotion.png){fig-align="center" height=600}
+
+:::
+
+::: {.overlay-text-over .fragment}
+
+
+:::: {.columns}
+
+::: {.column width="50%"}
+
+*Economic vs. Control*
+
+- Anger [&uarr;]{.blue} / Envy [&uarr;]{.blue} / Sadness [&uarr;]{.blue}
+- Joy [&darr;]{.red} / [Fear & Surprise]{.grayLight}
+
+:::
+
+::: {.column width="50%"}
+
+*Skill vs. Control & Direct Contrast*
+
+- Skill: Anger [&uarr;]{.blue} / Envy [&uarr;]{.blue} / [Fear, Sadness, Joy]{.grayLight}
+- Economic [&gt;]{.red} Skill: Anger, Envy, Sadness [&uarr;]{.blue}
+
+:::
+
+::::
+
+
+:::
+
+::::
+
+
+
+::: {.notes}
+
+OLS average treatment effects with 95% confidence intervals (HC2 robust SEs, full covariates, province FE):
+
+Economic vs. Control: Anger +0.266*** (SE 0.060), Envy +0.264*** (0.058), Sadness +0.189** (0.058), Joy -0.182** (0.058); Fear +0.062 (0.059) and Surprise +0.102 (0.062) are not significant.
+
+Skill vs. Control: Anger +0.123* (0.058), Envy +0.113* (0.056); Fear +0.094 (0.060), Sadness +0.062 (0.057), Joy -0.109 (0.058), and Surprise +0.046 (0.061) are not significant.
+
+Direct contrast (Economic vs. Skill): significantly larger effects on Anger (+0.143*, SE 0.060), Envy (+0.151*, 0.059), and Sadness (+0.127*, 0.058).
+
+Verdict: H1, H3a, and the emotional arm of H3c are strongly supported; H3b is only partially supported (envy increases modestly, fear is null, and skill also stirs smaller anger). All patterns hold under AIPW, prognostic score, and causal forest checks.
+
+:::
+
+## Finding: Steady Political Support?
+
+::::{.overlay-container}
+
+::: {.overlay-image}
+
+![](https://drhuyue.site:10002/sammo3182/figure/inequality_ai_ai_result_support.png){fig-align="center" height=600}
+
+:::
+
+::: {.overlay-text-over .fragment}
+
+- Specific & diffuse support: [all contrasts null]{.grayLight} (H<sub>2a</sub>, H<sub>2b</sub>, political H<sub>3c</sub> rejected)
+- Shaken feelings &rarr; steady average support
+- Core puzzle: genuine resilience, or [canceling subgroup polarization]{.red}?
+
+:::
+
+::::
+
+::: {.notes}
+
+Across all three political support outcomes and all three contrasts, average treatment effects are statistically indistinguishable from zero:
+
+- Confidence in national AI policy: Economic vs. control +0.017 (0.038); Skill vs. control -0.046 (0.039); Economic vs. skill +0.063 (0.039).
+- Support for national AI strategy: Economic vs. control -0.004 (0.034); Skill vs. control -0.041 (0.035); Economic vs. skill +0.037 (0.035).
+- Confidence in the political system: Economic vs. control -0.032 (0.041); Skill vs. control -0.030 (0.041); Economic vs. skill -0.002 (0.042).
+
+While Easton predicts diffuse support is sticky, specific policy support should respond to immediate performance shocks. Why did neither move on average? We next conduct exploratory (non-preregistered) subgroup analyses to test whether opposing reactions cancel out in the aggregate.
+
+:::
+
+## Solving the Puzzle: Two Paths to Polarization
+
+- Attribution split [@Iyengar1991]: [causal blame]{.red} (support [&darr;]{.red}) vs. [remedial refuge]{.red} (support [&uarr;]{.blue})
+
+:::: {.columns}
+
+::: {.column width="50%"}
+
+**Path 1: Economic Position** [@KrausEtAl2009; @McCallEtAl2017]
+
+- Operationalized by [family income]{.red}
+- Low income (victim) &rarr; blames state &rarr; support [&darr;]{.red}
+- High income (bystander) &rarr; seeks fix &rarr; support [&uarr;]{.blue}
+
+:::
+
+::: {.column width="50%"}
+
+**Path 2: Value Orientation** [@BlancharEidelman2019; @KayEtAl2008]
+
+- Operationalized by [traditionality]{.red} (3-item IRT)
+- Low traditionality &rarr; performance audit &rarr; support [&darr;]{.red}
+- High traditionality &rarr; state refuge &rarr; support [&uarr;]{.blue}
+
+:::
+
+::::
+
+::: {.notes}
+
+Iyengar (1991) distinguishes causal responsibility (who created the problem) from treatment responsibility (who should fix it). When exposed to unearned economic AI inequality, the same negative emotion can push citizens in opposite directions depending on which role they assign to the state.
+
+Path 1 (Economic position): Lower-income students experience the subscription barrier directly and attribute it contextually to state failure (Kraus et al. 2009), lowering confidence; higher-income bystanders read blocked opportunity as a problem for government to fix (McCall et al. 2017), raising confidence.
+
+Path 2 (Value orientation): Measured via non-political family/social traditionality (deferring to elders/authority, importance of traditional values, gendered social roles; Farh et al. 1997; Zhai 2018), avoiding tautology with political support. Low-traditionality students audit the state on delivery (Jin et al. 2024) and lose confidence; high-traditionality students rely on compensatory control (Kay et al. 2008) and rally to the state as a refuge.
+
+We model both moderators simultaneously for the economic-inequality frame with all covariates and province FE.
+
+<!-- [Suggest] A diverging fork diagram from "Economic AI Inequality -> Negative Emotion" splitting into "Causal Blame (State Failed -> Support ↓)" vs. "Remedial Refuge (State Fixes -> Support ↑)" -->
+
+:::
+
+## Exploration: Economic Position
+
+![](https://drhuyue.site:10002/sammo3182/figure/inequality_ai_ai_income.png){fig-align="center" height=600}
+
+::: {.notes}
+
+Holding traditionality at its sample mean, family income does not moderate the economic-inequality frame on any political support measure.
+
+95% confidence intervals for the min-to-max change across the 24 income brackets all cross zero:
+- Confidence in national AI policy: [-0.361, 0.343]
+- Support for national AI strategy: [-0.305, 0.359]
+- Confidence in the political system: [-0.211, 0.542]
+
+Substantively, because most college students still depend on family finances rather than independent market wages, economic standing alone may be too compressed to activate a direct victim-versus-bystander split.
+
+:::
+
+## Exploration: Value Orientation
+
+![](https://drhuyue.site:10002/sammo3182/figure/inequality_ai_ai_values.png){fig-align="center" height=420}
+
+::: {.notes}
+
+Holding family income at its sample mean, traditionality significantly polarizes the economic-inequality frame's effect on two of the three outcomes:
+
+- Confidence in national AI policy: min-to-max change 95% CI [0.201, 1.128]. Significantly negative at low traditionality, significantly positive at high traditionality.
+- Confidence in the political system: min-to-max change 95% CI [0.136, 1.163]. Same polarization pattern, with the crossover occurring further up the traditionality scale.
+- Support for the national AI strategy: min-to-max change 95% CI [-0.25, 0.611] (not significant).
+
+The aggregate null in Finding 2 therefore reflects offsetting subgroup movements rather than an unmoved public. Note again that this moderation test is exploratory (not preregistered) and requires preregistered replication.
+
+:::
+
+## Mechanism Check: Values, Not Desirability
+
+:::: {.columns}
+
+::: {.column width="55%"}
+
+![](https://drhuyue.site:10002/sammo3182/figure/inequality_ai_ai_profile.png){fig-align="center" height=600}
+
+:::
+
+::: {.column width="45%"}
+
+- Not desirability: [74.7% non-CPC]{.red} in high-traditionality group
+- Top RF predictors: expression, attention, [family income]{.red}
+- Not weaker distress: negative emotions [unmoderated]{.grayLight}
+- Specific to money: skill-frame moderation [null]{.grayLight}
+- Indirect route: income shapes values &rarr; attribution
+
+:::
+
+::::
+
+::: {.notes}
+
+Could high-traditionality polarization simply reflect political desirability bias among politically disciplined students? Three pieces of evidence argue against that account:
+
+1. Among the 577 students (28.9% of sample) who agreed or strongly agreed with all three traditionality statements, 74.7% are NOT members of the Communist Party of China (CPC).
+2. A held-out random forest predicting traditionality from demographic, family, educational, and behavioral features shows CPC membership is NOT a top predictor. Top predictors are political expression frequency, political attention, and family income (shown in the partial dependence plots). Family income thus re-enters indirectly through value orientation.
+3. Additional appendix checks confirm that (a) negative emotions (anger, fear, envy, sadness) are NOT moderated by traditionality, ruling out the idea that high-traditionality students simply felt less distress (in fact joy dropped more steeply among them), and (b) traditionality does NOT moderate political support under the skill-inequality frame.
+
+:::
+
+## Conclusion & Implications
+
+1. Money hurts more than mastery
+2. Average stability masks polarization
+3. Values steer state attribution
+4. Not political desirability
+
+**Theoretical Contribution**: Bridges AI psychology with structural digital inequality.
+
+
+::: {.fragment}
+
+> [让人工智能更好造福人民]{.red .large}
+
+::: {style="text-align: right; font-size: 0.75em; margin-top: -0.5em;"}
+— 习近平（2026 年世界人工智能大会开幕式）
+:::
+
+:::
+
+
+::: {.notes}
+
+Three frontiers extend this agenda, with direct relevance to China-South Korea comparative discussions at this workshop:
+
+1. Comparative governance (Roberts et al. 2021): China's state-led AI strategy gives citizens a clear political referent. Testing these dynamics in South Korea or other market-led, electoral-partisan AI governance environments can clarify whether the state-as-refuge pathway requires a state-led model or generalizes across political systems.
+2. Working-age populations (Druckman & Kam 2011): Students vary in skills, family constraints, and traditionality, but face compressed independent income and workplace exposure; working-age samples will test whether direct economic standing activates alongside cultural values.
+3. Temporal and mechanistic tests: Tracking repeated exposure over time and directly measuring causal vs. treatment responsibility attributions in preregistered follow-ups.
+
+:::
+
+# Thank you {background="#43464B"}
+
+::: {style="text-align: right; margin-top: 1em"}
+
+[`r feather_icons("github")`&nbsp; sammo3182](https://github.com/sammo3182)
+
+[`r feather_icons("mail")`&nbsp; yuehu@tsinghua.edu.cn](mailto:yuehu@tsinghua.edu.cn)
+
+[`r feather_icons("globe")`&nbsp; https://sammo3182.github.io/](https://sammo3182.github.io/)
+
+![](https://user-images.githubusercontent.com/6463211/232207708-b0e64eee-7fb3-45a4-9779-ec52397f786c.png){height=250}
+
+:::
+
+## Reference
+
+::: {#refs}
+
+:::
+
+# Appendix {.appendix visibility="uncounted"}
+
+## Experimental Framing Vignettes
+
+:::: {.columns}
+
+::: {.column width="50%"}
+
+**Skill-Inequality Frame**
+
+> A recent survey found that the threshold for using AI tools is dividing people. Peers who can use AI skillfully (who know prompting techniques, can choose suitable tools, and can judge the quality of AI output) gain a clear advantage when applying for jobs and further education, while those who cannot use AI, or who use only its simplest functions, are quickly being left behind by their peers. Whether one can use AI is becoming a new "basic skill."
+
+:::
+
+::: {.column width="50%"}
+
+**Economic-Inequality Frame**
+
+> A recent survey found that the use of AI tools is widening class gaps. Premium versions of the most advanced AI models (such as GPT-5 Pro and Claude Opus) require a subscription fee of several hundred yuan a month and stable access to the Internet. Students from better-off families can use higher-quality AI services and obtain more accurate information and deeper analysis, while students from ordinary families can use only free or basic domestic versions, with limited capabilities.
+
+:::
+
+::::
+
+::: {.notes}
+
+All respondents read the survey in Chinese; English translations are shown here for reference. The control group saw only "Please continue to the next page." Both treatment texts open identically, cite the same unnamed survey, and have comparable lengths (~130 and ~160 Chinese characters).
+
+:::
+
+## Sample AI Usage
+
+![](https://drhuyue.site:10002/sammo3182/figure/inequality_ai_ai_usage.png){fig-align="center" height=460}
+
+- Weekly or more frequent use: [80%]{.red} of respondents
+- Daily duration &le; 1 hour: [72%]{.red} (routine student tool)
+
+::: {.notes}
+
+AI has become a routine part of Chinese college student life, ensuring high ecological salience for the experimental frames. Group differences across university tiers and regions are statistically significant due to sample size but substantively trivial; gender and field of study show no overall differences.
+
+:::
+
+## Emotional Responses Across Traditionality
+
+![](https://drhuyue.site:10002/sammo3182/figure/inequality_ai_ai_traditionality_emo.png){fig-align="center" height=470}
+
+- Anger, fear, envy, sadness, surprise: [no moderation]{.grayLight}
+- Joy: drops [more steeply]{.red} at higher traditionality
+
+::: {.notes}
+
+This check rules out the simpler explanation that high-traditionality students gained political confidence merely because they felt less emotional distress. Both ends of the traditionality scale experienced comparable negative emotions; divergence emerged in state attribution afterward.
+
+:::
+
+## Skill-Inequality Frame Moderation
+
+![](https://drhuyue.site:10002/sammo3182/figure/inequality_ai_ai_skill_moderation.png){fig-align="center" height=470}
+
+- Traditionality &times; Skill frame: [null across all three outcomes]{.grayLight}
+- Confirms polarization is specific to [unearned economic inequality]{.red}
+
+::: {.notes}
+
+Running the exact same simultaneous moderation model for the skill-inequality arm yields null interactions for both traditionality and family income across all three political support outcomes: Policy confidence [-0.595, 0.374], Strategy support [-0.303, 0.587], System confidence [-0.673, 0.294]. This aligns with relative deprivation theory: earned skill gaps do not trigger state-attribution polarization.
+
+:::
