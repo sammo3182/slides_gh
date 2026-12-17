@@ -270,9 +270,13 @@ tab_aiPrice
 
 ::::
 
+::: {.fragment}
+
 - [Emotions]{.red}: which discrete feelings does AI inequality arouse?
 - [Political support]{.red}: does awareness shake policy and regime confidence?
 - [Money vs. mastery]{.red}: do economic and skill divides diverge?
+
+:::
 
 ::: {.notes}
 
@@ -422,8 +426,6 @@ H3a and H3b map distinct discrete emotions to each frame. H3c requires a statist
 
 ## Research Design
 
-Treatment: Skill-inequality frame vs. Economic-inequality frame vs. Control
-
 :::: {.columns}
 
 ::: {.column .fragment width="50%"}
@@ -447,6 +449,13 @@ Treatment: Skill-inequality frame vs. Economic-inequality frame vs. Control
 :::
 
 ::::
+
+::: {.fragment}
+
+Treatment: Skill-inequality vs. Economic-inequality vs. Control
+
+:::
+
 
 ::: {.notes}
 
@@ -607,7 +616,7 @@ Substantively, because most college students still depend on family finances rat
 
 ## Exploration: Value Orientation
 
-![](https://drhuyue.site:10002/sammo3182/figure/inequality_ai_ai_values.png){fig-align="center" height=420}
+![](https://drhuyue.site:10002/sammo3182/figure/inequality_ai_ai_values.png){fig-align="center" height=600}
 
 ::: {.notes}
 
@@ -706,7 +715,7 @@ Three frontiers extend this agenda, with direct relevance to China-South Korea c
 
 # Appendix {.appendix visibility="uncounted"}
 
-## Experimental Framing Vignettes
+## Experimental Framing Vignettes {.smaller}
 
 :::: {.columns}
 
@@ -733,6 +742,343 @@ Three frontiers extend this agenda, with direct relevance to China-South Korea c
 All respondents read the survey in Chinese; English translations are shown here for reference. The control group saw only "Please continue to the next page." Both treatment texts open identically, cite the same unnamed survey, and have comparable lengths (~130 and ~160 Chinese characters).
 
 :::
+
+
+## Descriptive Statistics: Outcomes, Moderators & Treatment
+
+:::: {.columns}
+
+::: {.column width="66%"}
+
+```{r}
+#| label: desc_outcomes
+
+df_descOutcomes <- tibble(
+  Variable = c(
+    "Joy",
+    "Sadness",
+    "Anger",
+    "Fear",
+    "Surprise",
+    "Envy",
+    "Support for national AI strategy",
+    "Confidence in national AI policy",
+    "Confidence in the political system",
+    "Family income",
+    "Traditionality"
+  ),
+  Unique = c(5L, 5L, 5L, 5L, 5L, 5L, 5L, 5L, 5L, 24L, 96L),
+  Mean = c(
+    "3.30",
+    "2.08",
+    "2.02",
+    "2.14",
+    "2.49",
+    "2.11",
+    "3.78",
+    "3.89",
+    "3.92",
+    "14.84",
+    "0.00"
+  ),
+  SD = c(
+    "1.17",
+    "1.06",
+    "1.10",
+    "1.09",
+    "1.11",
+    "1.07",
+    "0.69",
+    "0.75",
+    "0.79",
+    "4.76",
+    "0.77"
+  ),
+  Min = c(
+    "1.00",
+    "1.00",
+    "1.00",
+    "1.00",
+    "1.00",
+    "1.00",
+    "1.00",
+    "1.00",
+    "1.00",
+    "1.00",
+    "-2.88"
+  ),
+  `Med.` = c(
+    "3.00",
+    "2.00",
+    "2.00",
+    "2.00",
+    "2.00",
+    "2.00",
+    "4.00",
+    "4.00",
+    "4.00",
+    "15.00",
+    "0.01"
+  ),
+  Max = c(
+    "5.00",
+    "5.00",
+    "5.00",
+    "5.00",
+    "5.00",
+    "5.00",
+    "5.00",
+    "5.00",
+    "5.00",
+    "24.00",
+    "1.84"
+  )
+)
+
+df_descOutcomes |>
+  tt(
+    notes = "N = 2,000 (0% missing). Outcomes are 1-5 items; family income spans 24 brackets; traditionality is a 3-item GRM score. Source: China Value Survey (College, 2026)."
+  ) |>
+  group_tt(
+    i = list(
+      "Emotions (1-5)" = 1,
+      "Political support (1-5)" = 7,
+      "Exploratory moderators" = 10
+    )
+  ) |>
+  style_tt(i = 0:(nrow(df_descOutcomes) + 3L), fontsize = 0.52) |>
+  style_tt(
+    i = 0,
+    bold = TRUE,
+    line = "b",
+    line_color = "#8b743d",
+    line_width = 0.15
+  ) |>
+  style_tt(i = "groupi", bold = TRUE, color = "#8b743d") |>
+  style_tt(i = "notes", fontsize = 0.44) |>
+  style_tt(j = 1, align = "l") |>
+  style_tt(j = 2:7, align = "r")
+```
+
+:::
+
+::: {.column width="34%"}
+
+```{r}
+#| label: desc_arm
+
+df_descArm <- tibble(
+  `Treatment (AI inequality)` = c(
+    "Control",
+    "Skill inequality",
+    "Economic inequality"
+  ),
+  N = c(667L, 666L, 667L),
+  `%` = c("33.35", "33.30", "33.35")
+)
+
+df_descArm |>
+  tt(notes = "Randomized 1:1:1 across 31 provinces.") |>
+  style_tt(i = 0:nrow(df_descArm), fontsize = 0.52) |>
+  style_tt(
+    i = 0,
+    bold = TRUE,
+    line = "b",
+    line_color = "#8b743d",
+    line_width = 0.15
+  ) |>
+  style_tt(i = "notes", fontsize = 0.44) |>
+  style_tt(j = 1, align = "l") |>
+  style_tt(j = 2:3, align = "r")
+```
+
+:::
+
+::::
+
+::: {.notes}
+
+Descriptive statistics for all outcome variables, exploratory moderators, and experimental treatment assignment from CVS-College 2026 (N = 2,000, zero missingness across all variables).
+
+:::
+
+## Descriptive Statistics: Covariates
+
+:::: {.columns}
+
+::: {.column width="63%"}
+
+```{r}
+#| label: desc_covNum
+
+df_descCovNum <- tibble(
+  Variable = c(
+    "AI literacy",
+    "AI-use frequency (1-5)",
+    "Daily AI-use duration (1-6)",
+    "Female",
+    "Age",
+    "STEM major",
+    "Parental education (1-6)",
+    "Residence urbanity (1-5)",
+    "Subjective family status (1-10)",
+    "Only child",
+    "Party member",
+    "Parent Party member"
+  ),
+  Unique = c(388L, 5L, 6L, 2L, 16L, 2L, 6L, 5L, 10L, 2L, 2L, 2L),
+  Mean = c(
+    "0.00",
+    "3.14",
+    "2.99",
+    "0.50",
+    "21.76",
+    "0.47",
+    "3.10",
+    "3.32",
+    "5.85",
+    "0.55",
+    "0.21",
+    "0.13"
+  ),
+  SD = c(
+    "1.00",
+    "0.83",
+    "0.92",
+    "0.50",
+    "2.22",
+    "0.50",
+    "1.34",
+    "1.32",
+    "1.88",
+    "0.50",
+    "0.41",
+    "0.33"
+  ),
+  Min = c(
+    "-3.92",
+    "1.00",
+    "1.00",
+    "0.00",
+    "17.00",
+    "0.00",
+    "1.00",
+    "1.00",
+    "1.00",
+    "0.00",
+    "0.00",
+    "0.00"
+  ),
+  `Med.` = c(
+    "0.02",
+    "3.00",
+    "3.00",
+    "1.00",
+    "21.00",
+    "0.00",
+    "3.00",
+    "3.00",
+    "6.00",
+    "1.00",
+    "0.00",
+    "0.00"
+  ),
+  Max = c(
+    "2.54",
+    "5.00",
+    "6.00",
+    "1.00",
+    "32.00",
+    "1.00",
+    "6.00",
+    "5.00",
+    "10.00",
+    "1.00",
+    "1.00",
+    "1.00"
+  )
+)
+
+df_descCovNum |>
+  tt(
+    notes = "N = 2,000 (0% missing). Binary covariates coded 0/1 (means = proportions)."
+  ) |>
+  style_tt(i = 0:nrow(df_descCovNum), fontsize = 0.52) |>
+  style_tt(
+    i = 0,
+    bold = TRUE,
+    line = "b",
+    line_color = "#8b743d",
+    line_width = 0.15
+  ) |>
+  style_tt(i = "notes", fontsize = 0.44) |>
+  style_tt(j = 1, align = "l") |>
+  style_tt(j = 2:7, align = "r")
+```
+
+:::
+
+::: {.column width="37%"}
+
+```{r}
+#| label: desc_covCat
+
+df_descCovCat <- tibble(
+  Category = c(
+    "985 university",
+    "211 university",
+    "Double First-Class",
+    "Ordinary undergraduate",
+    "Vocational college",
+    "Urban",
+    "Rural",
+    "Converted",
+    "Unsure"
+  ),
+  N = c(199L, 339L, 406L, 878L, 178L, 996L, 857L, 142L, 5L),
+  `%` = c(
+    "9.95",
+    "16.95",
+    "20.30",
+    "43.90",
+    "8.90",
+    "49.80",
+    "42.85",
+    "7.10",
+    "0.25"
+  )
+)
+
+df_descCovCat |>
+  tt(
+    notes = "Province fixed effects (31 provinces) and parental Party missing indicator are included in all models but omitted."
+  ) |>
+  group_tt(i = list("University tier" = 1, "Hukou type" = 6)) |>
+  style_tt(i = 0:(nrow(df_descCovCat) + 2L), fontsize = 0.52) |>
+  style_tt(
+    i = 0,
+    bold = TRUE,
+    line = "b",
+    line_color = "#8b743d",
+    line_width = 0.15
+  ) |>
+  style_tt(i = "groupi", bold = TRUE, color = "#8b743d") |>
+  style_tt(i = "notes", fontsize = 0.44) |>
+  style_tt(j = 1, align = "l") |>
+  style_tt(j = 2:3, align = "r")
+```
+
+:::
+
+::::
+
+::: {.notes}
+
+All pretreatment covariates used in OLS (HC2), AIPW, prognostic-score, and causal-forest specifications. Binary variables are coded 0/1, so their means represent sample proportions.
+
+:::
+
+
 
 ## Sample AI Usage
 
